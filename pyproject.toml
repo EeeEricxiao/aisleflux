@@ -1,0 +1,42 @@
+[build-system]
+requires = ["scikit-build-core>=0.11"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "aisleflux"
+version = "0.1.0"
+description = "Deterministic neural traffic control for lifelong multi-agent path finding"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{name = "EeeEricxiao"}]
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.14", "build>=1.2"]
+web = ["playwright>=1.52"]
+
+[project.urls]
+Repository = "https://github.com/EeeEricxiao/aisleflux"
+Demo = "https://eeeericxiao.github.io/aisleflux/"
+
+[project.scripts]
+aisleflux = "aisleflux.cli:main"
+
+[tool.scikit-build]
+wheel.py-api = "py3"
+wheel.packages = ["src/aisleflux"]
+wheel.exclude = ["**/__pycache__/**"]
+sdist.exclude = ["docs/index.html", "docs/media/**", "results/**", "*.dll", "*.so", "*.dylib"]
+
+[tool.ruff]
+line-length = 96
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-config", "--strict-markers"]
