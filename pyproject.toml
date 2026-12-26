@@ -28,7 +28,7 @@ aisleflux = "aisleflux.cli:main"
 wheel.py-api = "py3"
 wheel.packages = ["src/aisleflux"]
 wheel.exclude = ["**/__pycache__/**"]
-sdist.exclude = ["docs/index.html", "docs/media/**", "results/**", "*.dll", "*.so", "*.dylib"]
+sdist.exclude = ["*.dll", "*.so", "*.dylib", "*.aflux"]
 
 [tool.ruff]
 line-length = 96
