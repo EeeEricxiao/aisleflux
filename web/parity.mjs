@@ -1,11 +1,11 @@
-import {readFileSync} from "node:fs";
-import {createHash} from "node:crypto";
-import {strict as assert} from "node:assert";
-import {Engine, verify} from "./engine.mjs";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { strict as assert } from "node:assert";
+import { Engine, verify } from "./engine.mjs";
 
 const binary = readFileSync(process.argv[2]);
-const {cases, models} = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const digest = array => createHash("sha256").update(array).digest("hex");
+const { cases, models } = JSON.parse(readFileSync(process.argv[3], "utf8"));
+const digest = (array) => createHash("sha256").update(array).digest("hex");
 const wasm = new WebAssembly.Module(binary);
 assert.deepEqual(WebAssembly.Module.imports(wasm), []);
 let count = 0;
@@ -29,5 +29,5 @@ for (const test of cases) {
 assert.throws(() => new Engine(binary, models, [".#."]), /disconnected/);
 assert.throws(() => new Engine(binary, models, ["o."]), /stations/);
 const g = new Engine(binary, models, ["..", ".."]);
-assert.throws(() => g.reset({robots: 5, policy: "pibt", seed: 0}), /options/);
+assert.throws(() => g.reset({ robots: 5, policy: "pibt", seed: 0 }), /options/);
 console.log(cases.length, "native/WASM episodes identical,", count, "transitions");

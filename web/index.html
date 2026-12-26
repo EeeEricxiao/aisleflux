@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f5f7" />
+    <meta
+      name="description"
+      content="Run a full neural multi-robot planner in your browser. Edit a warehouse, inspect each decision and replay the same workload with PIBT."
+    />
+    <title>AisleFlux · Neural traffic lab</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23ea522a'/%3E%3Cpath fill='white' d='M5 25L15 8h6L11 25zm10 0 8-14 8 14h-6l-2-4-2 4z'/%3E%3C/svg%3E"
+    />
+    <style>
+      /*theme*/
+    </style>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+      <symbol id="play" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M6 4a1 1 0 0 1 1.5-.86l13 8a1 1 0 0 1 0 1.72l-13 8A1 1 0 0 1 6 20Z"
+        />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24">
+        <path fill="currentColor" stroke="none" d="M5 4h5v16H5zM14 4h5v16h-5z" />
+      </symbol>
+      <symbol id="restart" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" />
+      </symbol>
+      <symbol id="step" viewBox="0 0 24 24"><path d="M18 5v14M5 5v14l10-7Z" /></symbol>
+      <symbol id="pen" viewBox="0 0 24 24">
+        <path d="m4 15 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM14 5l5 5" />
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+      <symbol id="shuffle" viewBox="0 0 24 24">
+        <path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3" />
+      </symbol>
+      <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="bot" viewBox="0 0 24 24">
+        <rect x="4" y="6" width="16" height="14" rx="4" />
+        <path d="M12 6V3m-3 8v2m6-2v2M2 11v4m20-4v4" />
+      </symbol>
+      <symbol id="scan" viewBox="0 0 24 24">
+        <path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="#lab" aria-label="AisleFlux">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="9" fill="#ed552b" />
+            <path fill="white" d="M5 25L15 8h6L11 25zm10 0 8-14 8 14h-6l-2-4-2 4z" />
+          </svg>
+          AisleFlux
+        </a>
+        <nav>
+          <a href="#lab" id="labLink" class="active" data-zh="模拟器">Simulator</a
+          ><a href="#study" id="studyLink" data-zh="基准测试">Benchmarks</a>
+        </nav>
+        <div class="right">
+          <button id="language" class="textBtn" type="button">中文</button>
+          <a
+            class="external"
+            href="https://github.com/EeeEricxiao/aisleflux"
+            target="_blank"
+            rel="noopener"
+            >GitHub<svg class="ico"><use href="#arrow" /></svg
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <section id="lab" aria-labelledby="pageTitle">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow" data-zh="多机器人持续路径规划">
+              Lifelong multi-agent path finding
+            </div>
+            <h1 id="pageTitle" data-zh="仓库调度实验室">Fleet dispatch lab</h1>
+          </div>
+          <div class="actions">
+            <button id="edit" class="btn">
+              <svg class="ico"><use href="#pen" /></svg><span data-zh="编辑仓库">Edit floor</span>
+            </button>
+            <button id="save" class="btn">
+              <svg class="ico"><use href="#download" /></svg
+              ><span data-zh="下载回放">Save replay</span>
+            </button>
+          </div>
+        </div>
+        <form id="settings" class="settings card">
+          <label class="mapLabel"
+            ><span data-zh="布局">Floor plan</span>
+            <select id="layout">
+              <option value="racks" data-zh="货架仓库">Warehouse</option>
+              <option value="gates" data-zh="狭窄关口">Narrow gates</option>
+              <option value="docks" data-zh="两侧装卸区">Cross-dock</option>
+              <option value="alleys" data-zh="尽头巷道">Blind alleys</option>
+              <option value="open" data-zh="开阔场地">Open floor</option>
+              <option value="custom" data-zh="自定义" hidden>Custom</option>
+            </select>
+          </label>
+          <label class="botLabel"
+            ><span data-zh="机器人">Robots</span
+            ><input id="robots" type="number" min="1" max="256" value="96" required
+          /></label>
+          <label class="modelLabel"
+            ><span data-zh="规划策略">Planner</span>
+            <select id="policy">
+              <option value="neural" data-zh="神经网络 + PIBT">Neural + PIBT</option>
+              <option value="linear" data-zh="线性模型 + PIBT">Linear + PIBT</option>
+              <option value="keep" data-zh="保持朝向">Momentum</option>
+              <option value="lane" data-zh="交替车道">Lane rule</option>
+              <option value="pibt" data-zh="最短路 PIBT">PIBT</option>
+            </select>
+          </label>
+          <label class="seedLabel"
+            ><span data-zh="订单种子">Job seed</span>
+            <span class="seedWrap"
+              ><input type="number" id="seed" value="17" min="0" max="4294967295" required /><button
+                id="shuffleBtn"
+                type="button"
+                title="Shuffle jobs"
+              >
+                <svg class="ico"><use href="#shuffle" /></svg></button
+            ></span>
+          </label>
+          <label class="drainLabel"
+            ><input type="checkbox" id="drain" role="switch" checked /><span data-zh="尽头优先疏通"
+              >Drain dead ends</span
+            ></label
+          >
+        </form>
+        <div id="tools" class="tools card" hidden>
+          <div id="brushes" role="group" aria-label="Paint">
+            <button data-brush="#" class="btn selected" data-zh="货架">Shelf</button>
+            <button data-brush="." class="btn" data-zh="擦除">Erase</button>
+            <button data-brush="o" class="btn" data-zh="站点">Dock</button>
+          </div>
+          <div class="toolActions">
+            <button id="undo" class="textBtn" data-zh="撤销">Undo</button
+            ><button id="cancel" class="textBtn" data-zh="取消">Cancel</button
+            ><button class="btn primary" id="apply" data-zh="应用布局">Apply floor</button>
+          </div>
+        </div>
+        <p id="error" hidden role="alert"></p>
+        <div class="grid">
+          <div class="stage card">
+            <div class="floor">
+              <div class="floorTop">
+                <span id="status" class="status"></span><span id="dimensions"></span>
+                <button id="heat" aria-pressed="false">
+                  <span class="swatch"></span><span data-zh="流量">Traffic</span>
+                </button>
+              </div>
+              <canvas
+                id="map"
+                width="1144"
+                height="638"
+                aria-label="Warehouse. Click a robot to inspect its next move."
+                tabindex="0"
+              ></canvas>
+              <div id="legend">
+                <span><i class="mini robot"></i><span data-zh="机器人">Robot</span></span>
+                <span><i class="mini chosen"></i><span data-zh="当前跟踪">Selected</span></span>
+                <span><i class="mini goal"></i><span data-zh="任务目标">Goal</span></span>
+                <span class="hint" id="legendHint" data-zh="点击机器人查看决策"
+                  >Pick a robot to inspect</span
+                >
+              </div>
+              <div
+                id="paintHelp"
+                hidden
+                data-zh="点击或拖动绘制。添加至少两个站点，可将订单限定到站点。"
+              >
+                Click or drag to paint. Add two or more docks to restrict jobs to those tiles.
+              </div>
+              <div id="busy"><span data-zh="计算路线中…">Planning routes…</span></div>
+            </div>
+            <div class="timeline">
+              <button class="play" id="toggle" title="Play or pause">
+                <svg class="ico"><use href="#pause" /></svg>
+              </button>
+              <button id="once" title="One step">
+                <svg class="ico"><use href="#step" /></svg>
+              </button>
+              <button id="rewind" title="Restart">
+                <svg class="ico"><use href="#restart" /></svg>
+              </button>
+              <input id="time" aria-label="Tick" type="range" min="0" max="640" value="0" />
+              <output for="time" id="timeLabel">0 / 640</output>
+              <select id="speed" aria-label="Playback speed">
+                <option value="1.5">0.5×</option>
+                <option value="3" selected>1×</option>
+                <option value="6">2×</option>
+                <option value="12">4×</option>
+              </select>
+            </div>
+          </div>
+          <aside>
+            <article class="card chartCard">
+              <div class="cardTitle">
+                <h2 data-zh="完成订单">Jobs delivered</h2>
+                <span class="pill" id="lift">—</span>
+              </div>
+              <div class="scoreline">
+                <div>
+                  <span class="caption"><i></i><span id="scoreName"></span></span
+                  ><strong id="score">—</strong>
+                </div>
+                <div>
+                  <span class="caption"><i></i><span id="refName"></span></span
+                  ><strong id="other">—</strong>
+                </div>
+              </div>
+              <canvas id="chart" aria-label="Completed jobs over time"></canvas>
+              <div class="metrics">
+                <div><span data-zh="每步交单">Jobs / tick</span><b id="rate">—</b></div>
+                <div><span data-zh="等待占比">Wait actions</span><b id="idle">—</b></div>
+              </div>
+            </article>
+            <article class="card watchCard">
+              <div class="cardTitle">
+                <h2>
+                  <svg class="ico orange"><use href="#scan" /></svg><span id="watchName"></span>
+                </h2>
+                <div class="arrows">
+                  <button id="prevBot" title="Previous robot">
+                    <svg class="ico"><use href="#next" /></svg></button
+                  ><button id="nextBot" title="Next robot">
+                    <svg class="ico"><use href="#next" /></svg>
+                  </button>
+                </div>
+              </div>
+              <p id="route" class="caption"></p>
+              <div class="rankTitle caption">
+                <span data-zh="下一步">Next action</span
+                ><span data-zh="策略得分">Policy score</span>
+              </div>
+              <div id="ranks"></div>
+              <p id="decision"></p>
+              <button id="explain" class="explain">
+                <span data-zh="查看得分明细">Inspect score breakdown</span
+                ><svg class="ico"><use href="#next" /></svg>
+              </button>
+            </article>
+          </aside>
+        </div>
+        <details>
+          <summary data-zh="如何理解动作得分与回放？">How do the scores and replays work?</summary>
+          <p
+            data-zh="模型为每个方向打分。进度、占用、交通历史等 32 个输入交给一个 8 单元的小网络。分数表示偏好程度。预约、最高优先级与尽头疏通规则会改变最终选择。橙色虚线标出忽略其他机器人的一条最短路。"
+          >
+            Each neighbor gets a preference score from distance and, for the neural policy, an
+            eight-unit network with 32 inputs. Reservations, priority and dead-end rules can change
+            the chosen action. The orange dashed line shows one shortest route ignoring other
+            robots.
+          </p>
+          <p
+            data-zh="两种策略共享初始位置和每台机器人的订单序列。切换疏通规则会同时影响双方。下载完整 640 步后可在本地复核。此处的单次运行不能代表整体基准。"
+          >
+            Both policies use identical starts and per-robot job streams. The drain switch affects
+            both. Save the full 640 ticks and audit them locally. This one run can differ from the
+            benchmark.
+          </p>
+          <code>aisleflux audit run.aflux --reproduce</code>
+        </details>
+      </section>
+      <section id="study" hidden>
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow" data-zh="独立测试集 · 3,072 次回放">
+              Held-out study · 3,072 replays
+            </div>
+            <h1 data-zh="公开地图上的表现">Performance on public maps</h1>
+          </div>
+          <a
+            class="btn"
+            href="https://github.com/EeeEricxiao/aisleflux/blob/main/results/trials.csv"
+            target="_blank"
+            rel="noopener"
+            ><span data-zh="逐次数据">Trial data</span><svg class="ico"><use href="#arrow" /></svg
+          ></a>
+        </div>
+        <div class="studyControl">
+          <span data-zh="神经策略对比">Neural planner vs.</span
+          ><select id="baseline" aria-label="Benchmark baseline"></select>
+        </div>
+        <div id="overview" class="studyStats"></div>
+        <article class="card comparison">
+          <div class="cardTitle">
+            <h2 data-zh="各地图与密度的交单量变化">Delivery change by map and fleet density</h2>
+          </div>
+          <div id="matrix"></div>
+          <p
+            class="note"
+            data-zh="每格展示相同地图与密度下 16 组订单的平均交单量变化。每个均值加一单后计算相对变化。详情见研究方案。"
+          >
+            Each cell compares mean deliveries over 16 job streams. We add one job to each mean
+            before computing the relative change. See the protocol for details.
+          </p>
+        </article>
+        <article class="card comparison">
+          <div class="cardTitle"><h2 data-zh="吞吐与等待">Throughput and waiting</h2></div>
+          <div id="aggregate"></div>
+          <p
+            class="note"
+            data-zh="每次预热 256 步，随后统计 1,024 步。零交单指统计期内无交单的机器人占比。区间基于配对种子重采样，限定于这些地图和训练后的模型。"
+          >
+            Each run has 256 warm-up ticks and 1,024 measured ticks. Inactive is the fraction of
+            robots with no delivery during measurement. Intervals resample paired seeds conditional
+            on these maps and fitted models.
+          </p>
+          <div class="studyLinks">
+            <a
+              href="https://github.com/EeeEricxiao/aisleflux/blob/main/docs/protocol.md"
+              target="_blank"
+              rel="noopener"
+              data-zh="研究方案 ↗"
+              >Study protocol ↗</a
+            ><a href="https://www.movingai.com/benchmarks/mapf.html" target="_blank" rel="noopener"
+              >Moving AI Lab ↗</a
+            >
+          </div>
+        </article>
+      </section>
+      <dialog id="inspector" aria-labelledby="titleInfo">
+        <div class="cardTitle">
+          <div>
+            <div class="eyebrow" id="tickInfo"></div>
+            <h2 id="titleInfo" data-zh="这一步如何打分">Inside a decision</h2>
+          </div>
+          <form method="dialog"><button class="btn" id="close" data-zh="关闭">Close</button></form>
+        </div>
+        <label class="infoSelect"
+          ><span data-zh="检查方向">Inspect action</span
+          ><select id="inspectDir"></select
+        ></label>
+        <div id="terms"></div>
+        <p class="note" id="ruleInfo"></p>
+        <div id="hiddenPanel">
+          <h3 data-zh="8 个隐藏单元的贡献">Eight hidden contributions</h3>
+          <div id="units"></div>
+          <p
+            class="note"
+            data-zh="每个单元先对 32 个输入做加权求和，经过截断的 ReLU，再乘以输出权重。显示值经过四舍五入。"
+          >
+            Each unit combines 32 inputs, applies a clipped ReLU and multiplies by its output
+            weight. Displayed values are rounded.
+          </p>
+        </div>
+        <div id="inputPanel">
+          <h3 data-zh="网络输入">Network inputs</h3>
+          <div id="inputs"></div>
+        </div>
+      </dialog>
+      <footer>
+        <span
+          ><svg class="ico"><use href="#tick" /></svg><span id="verification"></span></span
+        ><span>WebAssembly · AisleFlux 0.1.0</span>
+      </footer>
+    </main>
+    <script>
+      const BUNDLE = /*data*/;
+      /*app*/
+    </script>
+  </body>
+</html>

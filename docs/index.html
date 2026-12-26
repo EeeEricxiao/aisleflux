@@ -1,0 +1,2950 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f5f7" />
+    <meta
+      name="description"
+      content="Run a full neural multi-robot planner in your browser. Edit a warehouse, inspect each decision and replay the same workload with PIBT."
+    />
+    <title>AisleFlux · Neural traffic lab</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23ea522a'/%3E%3Cpath fill='white' d='M5 25L15 8h6L11 25zm10 0 8-14 8 14h-6l-2-4-2 4z'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+  --ink: #172333;
+  --muted: #58697d;
+  --line: #dbe1e7;
+  --orange: #e94f24;
+  --teal: #00796c;
+  --night: #0d1b2b;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font:
+    15px/1.45 "Inter",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  color: var(--ink);
+  background: #f3f5f7;
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+summary,
+input[type="range"],
+input[type="checkbox"] {
+  cursor: pointer;
+}
+button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+a:hover,
+.textBtn:hover {
+  color: #bd3916;
+}
+:focus-visible {
+  outline: 3px solid #e87532;
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.sprite {
+  display: none;
+}
+.ico {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  vertical-align: middle;
+}
+.shell {
+  max-width: 1472px;
+  margin: auto;
+  width: calc(100% - 100px);
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.top,
+nav,
+nav a,
+.brand,
+.right,
+.external,
+.actions,
+.btn,
+.pagehead,
+.floorTop,
+.cardTitle,
+h2,
+.arrows,
+.tools,
+.studyControl,
+.studyLinks,
+footer,
+footer > span,
+#legend,
+#legend > span {
+  display: flex;
+  align-items: center;
+}
+.top {
+  height: 68px;
+  gap: 56px;
+}
+.brand {
+  font-size: 24px;
+  font-weight: 765;
+  gap: 10px;
+  letter-spacing: -1.15px;
+  color: #142439;
+}
+.brand svg {
+  width: 34px;
+}
+nav {
+  height: 100%;
+  gap: 30px;
+}
+nav a {
+  height: 100%;
+  font-size: 14px;
+  position: relative;
+  color: var(--muted);
+  font-weight: 560;
+}
+nav a.active {
+  color: #141e2a;
+  font-weight: 680;
+}
+nav a.active:after {
+  position: absolute;
+  content: "";
+  height: 3px;
+  background: var(--orange);
+  bottom: -1px;
+  left: 0;
+  right: 0;
+}
+.right {
+  margin-left: auto;
+  gap: 19px;
+  font-size: 14px;
+}
+.external {
+  gap: 4px;
+  font-weight: 630;
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+}
+.external .ico {
+  width: 16px;
+}
+.pagehead {
+  justify-content: space-between;
+  gap: 16px;
+  margin: 28px 0 22px;
+}
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #58697d;
+  font-weight: 730;
+}
+h1 {
+  font-size: clamp(30px, 2.55vw, 40px);
+  line-height: 1.26;
+  font-weight: 710;
+  letter-spacing: -0.042em;
+  margin-top: 2px;
+}
+:lang(zh) h1 {
+  letter-spacing: 0.02em;
+}
+h2 {
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  gap: 7px;
+  font-weight: 680;
+}
+.actions,
+.toolActions,
+#brushes {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.btn {
+  border-radius: 8px;
+  background: white;
+  border: 1px solid #cdd6df;
+  padding: 10px 16px;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  box-shadow: 0 1px 2px #17233308;
+  font-weight: 610;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #90a1b3;
+  color: #172333;
+}
+.btn.primary,
+#save {
+  background: #182639;
+  color: white;
+  border-color: #182639;
+}
+.btn.primary:hover,
+#save:hover {
+  background: #2a4058;
+}
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 2px 4px rgba(23, 35, 51, 0.025);
+  min-width: 0;
+}
+.settings {
+  display: grid;
+  grid-template-columns: 1.08fr 0.58fr 1.2fr 0.85fr auto;
+  gap: 22px;
+  padding: 14px 20px 16px;
+  margin-bottom: 18px;
+  align-items: end;
+}
+.settings label:not(.drainLabel) {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.settings label > span:first-child,
+.caption,
+.metrics span {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 525;
+}
+select,
+input[type="number"] {
+  background-color: #fff;
+  border: 1px solid #cdd6df;
+  border-radius: 7px;
+  padding: 7px 10px;
+  height: 38px;
+  font-size: 14px;
+  font-weight: 550;
+  min-width: 0;
+}
+select {
+  appearance: none;
+  padding-right: 31px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%2358697d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-size: 16px;
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+}
+select:hover,
+input[type="number"]:hover {
+  border-color: #7d91a6;
+}
+.seedWrap {
+  position: relative;
+  display: flex;
+}
+.seedWrap input {
+  flex: 1;
+  width: 100%;
+  padding-right: 36px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.seedWrap input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.seedWrap button {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  bottom: 1px;
+  width: 34px;
+  color: #495e74;
+}
+.seedWrap button:hover {
+  color: var(--orange);
+}
+.drainLabel {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.drainLabel input {
+  margin: 0;
+  appearance: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 12px;
+  background: #8492a1;
+  padding: 3px;
+  transition: background 0.2s;
+}
+.drainLabel input:checked {
+  background: var(--teal);
+}
+.drainLabel input:before {
+  content: "";
+  display: block;
+  background: white;
+  width: 14px;
+  height: 14px;
+  border-radius: 100%;
+  transition: transform 0.2s;
+}
+.drainLabel input:checked:before {
+  transform: translateX(14px);
+}
+.tools {
+  padding: 14px 18px;
+  min-height: 92px;
+  margin-bottom: 18px;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tools .btn.selected {
+  border-color: #ed734d;
+  color: #b73812;
+  background: #fff4ee;
+}
+.toolActions {
+  gap: 20px;
+  font-size: 14px;
+}
+#error {
+  padding: 12px 15px;
+  border-radius: 9px;
+  border: 1px solid #ee987e;
+  color: #992805;
+  background: #fff2ec;
+  margin: 0 0 16px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(330px, 26vw, 400px);
+  gap: 18px;
+  align-items: stretch;
+}
+.stage {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.floor {
+  background: radial-gradient(ellipse at 50% 20%, #1a3249, #0b1828 97%);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  color: #eaf1fd;
+  justify-content: space-between;
+}
+.floorTop {
+  padding: 18px 22px 5px;
+  flex: none;
+  justify-content: space-between;
+  font: 12px var(--mono);
+  color: #bdccdf;
+}
+.status {
+  color: #d4e5f3;
+  font:
+    600 11px/1.4 "Segoe UI",
+    system-ui,
+    sans-serif;
+  letter-spacing: 1.25px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.status:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #5bdfc8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(91, 223, 200, 0.1);
+}
+.status.paused:before {
+  background: #ffac6a;
+  box-shadow: 0 0 0 4px #ffac6a1a;
+}
+#map {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.96;
+  display: block;
+  cursor: crosshair;
+  touch-action: pan-y;
+  outline-offset: -4px;
+}
+#map.editing {
+  touch-action: none;
+}
+#legend,
+#paintHelp {
+  padding: 10px 22px 18px;
+  gap: 22px;
+  font-size: 12px;
+  color: #c6d4e5;
+}
+#legend > span {
+  gap: 8px;
+}
+#legend .hint {
+  margin-left: auto;
+  color: #a6b9d2;
+}
+.mini {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+  background: #56deca;
+}
+.chosen {
+  background: #ff7b46;
+}
+.goal {
+  border: 2px solid #ff9d6b;
+  background: none;
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+#busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0d1b2bd0;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  z-index: 2;
+}
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 20px;
+  min-width: 0;
+}
+.timeline button {
+  width: 27px;
+  height: 36px;
+  color: #41566b;
+  flex: none;
+}
+.timeline button:hover {
+  color: var(--orange);
+}
+.timeline .play {
+  border-radius: 50%;
+  color: white;
+  width: 39px;
+  height: 39px;
+  background: var(--orange);
+}
+.timeline .play:hover {
+  color: white;
+  background: #d23e1a;
+}
+.timeline input {
+  flex: 1;
+  width: 60px;
+  min-width: 0;
+  height: 5px;
+  margin: 0 3px;
+  accent-color: var(--orange);
+}
+.timeline select {
+  border: 0;
+  background-color: #f0f3f6;
+  height: 33px;
+  font-size: 13px;
+  font-weight: 640;
+  padding-left: 11px;
+  min-width: 68px;
+}
+#timeLabel {
+  font: 13px var(--mono);
+  min-width: 69px;
+  text-align: right;
+  white-space: nowrap;
+  color: #3b5067;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+aside .card {
+  padding: 20px 22px;
+}
+.cardTitle {
+  justify-content: space-between;
+  gap: 8px;
+}
+.orange {
+  color: var(--orange);
+}
+.pill {
+  border-radius: 6px;
+  font-weight: 650;
+  font-size: 13px;
+  color: #087567;
+  background: #e4f7f3;
+  line-height: 1.6;
+  padding: 2px 8px;
+}
+.pill.loss {
+  color: #b13f20;
+  background: #fff1eb;
+}
+.pill.neutral {
+  color: #5d6d7e;
+  background: #edf1f5;
+}
+.scoreline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 15px 0 6px;
+}
+.scoreline .caption {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.scoreline i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.scoreline > div + div i {
+  background: #8e9db2;
+}
+.scoreline strong {
+  display: block;
+  font-size: clamp(26px, 2.2vw, 36px);
+  font-weight: 675;
+  line-height: 1.27;
+  letter-spacing: -0.04em;
+  margin-top: 2px;
+}
+.scoreline > div + div strong {
+  color: #5d6d82;
+}
+#chart {
+  height: 82px;
+  width: 100%;
+  display: block;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding-top: 13px;
+  border-top: 1px solid #e4e8ed;
+  margin-top: 10px;
+}
+.metrics b {
+  font-size: 18px;
+  line-height: 1.3;
+  display: block;
+  font-weight: 630;
+  margin-top: 3px;
+}
+.watchCard,
+.chartCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+}
+.arrows {
+  gap: 6px;
+}
+.arrows button {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  width: 28px;
+  line-height: 1;
+  height: 28px;
+}
+.arrows button:hover {
+  background: #f2f5f8;
+}
+.arrows button:first-child {
+  transform: rotate(180deg);
+}
+#route {
+  margin-top: 6px;
+  line-height: 1.4;
+  font: 12.5px var(--mono);
+}
+.rankTitle {
+  margin: 16px 0 6px;
+  display: flex;
+  justify-content: space-between;
+  color: #596979;
+}
+#ranks {
+  display: grid;
+  gap: 4px;
+}
+.rank {
+  display: grid;
+  grid-template-columns: 16px 51px minmax(0, 1fr) 65px;
+  align-items: center;
+  gap: 5px;
+  min-height: 27px;
+  font-size: 13px;
+  color: #485b70;
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+.rank strong {
+  font: 600 12.5px var(--mono);
+  text-align: right;
+}
+.rank.blocked {
+  color: #6c7c8e;
+}
+.rank.blocked strong {
+  font-size: 12px;
+  line-height: 1.35;
+  font-family: inherit;
+  font-weight: 500;
+}
+.rank.active {
+  background: #fff0e9;
+  color: #b33710;
+  font-weight: 650;
+}
+.rank .arrow {
+  font-size: 15px;
+  text-align: center;
+  line-height: 1.1;
+}
+.track {
+  height: 6px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #edf1f5;
+}
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: #9badc1;
+}
+.rank.active .track {
+  background: #ffdbcb;
+}
+.rank.active .track i {
+  background: #ed6036;
+}
+#decision {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 12px;
+  min-height: 36px;
+}
+.explain {
+  margin-top: 8px;
+  justify-content: flex-start;
+  color: var(--teal);
+  font-size: 13px;
+}
+.explain .ico {
+  width: 15px;
+}
+.explain:hover {
+  color: #075549;
+}
+#heat {
+  border: 1px solid #53677d;
+  border-radius: 6px;
+  color: #dae6f6;
+  font:
+    550 12px "Segoe UI",
+    sans-serif;
+  padding: 4px 8px;
+  background: #102237;
+}
+#heat:hover,
+#heat[aria-pressed="true"] {
+  border-color: #ffac74;
+  background: #36404c;
+  color: #fff2e4;
+}
+#heat .swatch {
+  width: 20px;
+  height: 8px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #344760, #e77043, #ffca59);
+}
+#dimensions {
+  margin-left: auto;
+  margin-right: 16px;
+}
+#legend.showHeat .hint {
+  display: inline-flex;
+  color: #ffca8b;
+}
+dialog {
+  width: min(620px, calc(100vw - 22px));
+  max-height: 88svh;
+  border: 0;
+  padding: 24px 24px 26px;
+  border-radius: 15px;
+  color: var(--ink);
+  box-shadow: 0 18px 75px #0b18284d;
+}
+dialog::backdrop {
+  background: #07182fb0;
+}
+dialog h2 {
+  font-size: 24px;
+}
+dialog h3 {
+  font-size: 15px;
+  margin: 20px 0 11px;
+}
+dialog .note {
+  font-size: 13px;
+  color: #526274;
+  margin-top: 14px;
+  line-height: 1.55;
+}
+.infoSelect {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 14px;
+  font-size: 14px;
+}
+#terms {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+#terms > div {
+  background: #f1f4f6;
+  border-radius: 7px;
+  padding: 12px 10px;
+  overflow-wrap: anywhere;
+}
+#terms > div:last-child {
+  background: #e6f7f3;
+  color: #076558;
+}
+#terms b {
+  font: 600 18px var(--mono);
+  display: block;
+  margin-top: 5px;
+}
+#units {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+#units div {
+  min-height: 70px;
+  text-align: center;
+  font: 12px var(--mono);
+}
+#units i {
+  display: block;
+  position: relative;
+  height: 54px;
+  background: #f3f5f7;
+  border-radius: 4px;
+  margin: 6px auto;
+}
+#units i::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: #c0cbd7;
+}
+#units b {
+  position: absolute;
+  display: block;
+  width: 46%;
+  left: 27%;
+  border-radius: 3px;
+}
+#inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+}
+#inputs div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px solid #e4e9ef;
+  padding: 7px 0;
+  font-size: 12.5px;
+  color: #53647b;
+}
+#inputs strong {
+  font: 600 12px var(--mono);
+  color: var(--ink);
+}
+details {
+  margin-top: 20px;
+  padding: 2px 0 18px;
+  border-bottom: 1px solid #d8dfe6;
+  color: var(--muted);
+  font-size: 13px;
+}
+summary {
+  font-size: 14px;
+  font-weight: 570;
+  color: #394f65;
+  display: list-item;
+}
+details p {
+  margin: 10px 0;
+  max-width: 96ch;
+}
+code {
+  font: 13px var(--mono);
+  display: inline-block;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+footer {
+  justify-content: space-between;
+  padding: 16px 0 28px;
+  gap: 12px;
+  color: #5b6c80;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+footer > span {
+  gap: 7px;
+}
+footer .ico {
+  color: var(--teal);
+}
+.studyControl {
+  gap: 12px;
+  margin-bottom: 18px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.studyControl select {
+  min-width: 180px;
+}
+.studyStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.studyStats .card {
+  padding: 20px 24px;
+}
+.studyStats strong {
+  font-size: clamp(22px, 2.3vw, 36px);
+  display: block;
+  line-height: 1.25;
+  letter-spacing: -0.034em;
+  margin-top: 4px;
+}
+.comparison {
+  padding: 24px;
+  margin-top: 18px;
+}
+#matrix {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) repeat(3, minmax(0, 1fr));
+  margin: 16px 0;
+  gap: 5px;
+}
+.cell {
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 620;
+  text-align: center;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+}
+.cell.mname,
+.cell.mhead {
+  color: #526274;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.cell.mname {
+  text-align: left;
+  justify-content: flex-start;
+  padding-left: 0;
+}
+.cell.gain {
+  background: rgba(21, 176, 155, var(--a));
+  color: #075146;
+}
+.cell.loss {
+  background: rgba(250, 112, 71, var(--a));
+  color: #882508;
+}
+.comparison .note {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 106ch;
+}
+#aggregate {
+  margin: 14px 0;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+th {
+  font-weight: 550;
+  color: var(--muted);
+  font-size: 13px;
+}
+th,
+td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+tr.highlight {
+  background: #e7f8f4;
+  color: #085b51;
+  font-weight: 660;
+}
+.studyLinks {
+  margin-top: 16px;
+  gap: 20px;
+  font-size: 14px;
+  color: var(--teal);
+  font-weight: 640;
+}
+
+@media (min-width: 1330px) {
+  #map {
+    aspect-ratio: 1.88;
+  }
+  #chart {
+    height: 96px;
+  }
+  .rank {
+    min-height: 30px;
+  }
+}
+@media (max-width: 1200px) {
+  .shell {
+    width: calc(100% - 52px);
+  }
+  .settings {
+    gap: 15px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 309px;
+  }
+  .timeline {
+    gap: 8px;
+    padding: 14px;
+  }
+  aside .card {
+    padding: 16px 18px;
+  }
+  .floorTop,
+  #legend {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+  #legend {
+    gap: 15px;
+  }
+  #map {
+    aspect-ratio: 1.65;
+  }
+  #chart {
+    height: 70px;
+  }
+}
+@media (max-width: 1030px) {
+  .shell {
+    width: calc(100% - 36px);
+  }
+  .top {
+    gap: 40px;
+  }
+  .settings {
+    gap: 11px;
+    padding: 12px 14px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  aside {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #map {
+    aspect-ratio: 1.98;
+  }
+  #chart {
+    height: 105px;
+  }
+  .drainLabel {
+    font-size: 12px;
+  }
+  .pagehead {
+    margin: 23px 0 16px;
+  }
+  .studyStats .card {
+    padding: 16px;
+  }
+}
+@media (max-width: 815px) {
+  .settings {
+    grid-template-columns: 1fr 0.7fr 1fr;
+    row-gap: 11px;
+  }
+  .seedLabel {
+    grid-column: 1 / 2;
+  }
+  .drainLabel {
+    font-size: 13px;
+    grid-column: 2 / 4;
+    padding-left: 6px;
+  }
+  .seedLabel,
+  .drainLabel {
+    align-self: end;
+  }
+  .top {
+    gap: 30px;
+    height: 62px;
+  }
+  nav {
+    gap: 19px;
+  }
+  .right {
+    gap: 13px;
+  }
+  .external {
+    padding-left: 14px;
+  }
+  #map {
+    aspect-ratio: 1.75;
+  }
+  .comparison {
+    padding: 18px;
+  }
+  .studyStats {
+    gap: 10px;
+  }
+  .studyStats .card {
+    padding: 12px;
+  }
+  .cell {
+    font-size: 13px;
+  }
+}
+@media (max-width: 670px) {
+  .shell {
+    width: calc(100% - 26px);
+  }
+  .top {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .brand {
+    font-size: 22px;
+    min-height: 55px;
+  }
+  .brand svg {
+    width: 29px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    height: 40px;
+    gap: 22px;
+  }
+  .pagehead {
+    margin: 18px 0 14px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  h1 {
+    font-size: 27px;
+  }
+  .btn {
+    padding: 8px 11px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .btn .ico {
+    width: 16px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .settings {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    gap: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .seedLabel {
+    grid-column: auto;
+  }
+  .drainLabel {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    height: 27px;
+  }
+  .settings input[type="number"],
+  .settings select {
+    font-size: 14px;
+    height: 36px;
+    padding-left: 8px;
+  }
+  .settings label:not(.drainLabel) {
+    gap: 3px;
+  }
+  .tools {
+    padding: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .toolActions {
+    margin-left: auto;
+  }
+  .grid,
+  aside {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .floorTop {
+    padding: 14px 13px 7px;
+    font-size: 11px;
+  }
+  .status {
+    font-size: 10px;
+  }
+  .floorTop .status {
+    margin-left: 4px;
+  }
+  #map {
+    aspect-ratio: 1.53;
+  }
+  #legend,
+  #paintHelp {
+    gap: 16px;
+    font-size: 11px;
+    padding: 7px 14px 14px;
+  }
+  #legend .hint {
+    display: none;
+  }
+  #legend.showHeat {
+    flex-wrap: wrap;
+    gap: 9px 14px;
+  }
+  #legend.showHeat .hint {
+    width: 100%;
+    margin-left: 0;
+  }
+  #heat {
+    padding: 4px 6px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  #heat .swatch {
+    width: 13px;
+  }
+  #dimensions {
+    margin-right: 9px;
+  }
+  dialog {
+    padding: 18px;
+  }
+  #terms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #units {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .timeline {
+    gap: 5px;
+    padding: 10px 11px;
+  }
+  .timeline button {
+    width: 23px;
+  }
+  .timeline .play {
+    width: 33px;
+    height: 33px;
+  }
+  .timeline select {
+    width: 56px;
+    min-width: 56px;
+    font-size: 12px;
+    padding: 4px 14px 4px 7px;
+    background-position: right 5px center;
+    background-size: 13px;
+  }
+  #timeLabel {
+    font-size: 11px;
+    min-width: 60px;
+  }
+  #chart {
+    height: 80px;
+  }
+  .rank {
+    min-height: 30px;
+  }
+  .studyStats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .studyStats .card:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .studyControl {
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+  .studyControl select {
+    min-width: 130px;
+  }
+  .comparison {
+    padding: 15px 12px;
+  }
+  #matrix {
+    grid-template-columns: minmax(0, 1.18fr) repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .cell {
+    font-size: 12px;
+    padding: 10px 3px;
+    overflow-wrap: anywhere;
+  }
+  .cell.mname,
+  .cell.mhead {
+    font-size: 11px;
+    text-wrap: balance;
+  }
+  th,
+  td {
+    padding: 10px;
+    font-size: 12px;
+  }
+  footer {
+    gap: 7px;
+    font-size: 11px;
+    padding: 14px 0 20px;
+  }
+}
+@media (max-width: 400px) {
+  .shell {
+    width: calc(100% - 20px);
+  }
+  .settings {
+    padding: 11px;
+    gap: 8px;
+  }
+  .settings select {
+    padding-right: 20px;
+    background-position: right 4px center;
+    font-size: 13px;
+  }
+  #seed {
+    font-size: 13px;
+  }
+  .timeline {
+    padding: 10px 8px;
+    gap: 4px;
+  }
+  .cell {
+    font-size: 11px;
+  }
+  #legend {
+    gap: 13px;
+  }
+  #legend > span {
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+    </style>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+      <symbol id="play" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M6 4a1 1 0 0 1 1.5-.86l13 8a1 1 0 0 1 0 1.72l-13 8A1 1 0 0 1 6 20Z"
+        />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24">
+        <path fill="currentColor" stroke="none" d="M5 4h5v16H5zM14 4h5v16h-5z" />
+      </symbol>
+      <symbol id="restart" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" />
+      </symbol>
+      <symbol id="step" viewBox="0 0 24 24"><path d="M18 5v14M5 5v14l10-7Z" /></symbol>
+      <symbol id="pen" viewBox="0 0 24 24">
+        <path d="m4 15 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM14 5l5 5" />
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+      <symbol id="shuffle" viewBox="0 0 24 24">
+        <path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3" />
+      </symbol>
+      <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="bot" viewBox="0 0 24 24">
+        <rect x="4" y="6" width="16" height="14" rx="4" />
+        <path d="M12 6V3m-3 8v2m6-2v2M2 11v4m20-4v4" />
+      </symbol>
+      <symbol id="scan" viewBox="0 0 24 24">
+        <path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="#lab" aria-label="AisleFlux">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="9" fill="#ed552b" />
+            <path fill="white" d="M5 25L15 8h6L11 25zm10 0 8-14 8 14h-6l-2-4-2 4z" />
+          </svg>
+          AisleFlux
+        </a>
+        <nav>
+          <a href="#lab" id="labLink" class="active" data-zh="模拟器">Simulator</a
+          ><a href="#study" id="studyLink" data-zh="基准测试">Benchmarks</a>
+        </nav>
+        <div class="right">
+          <button id="language" class="textBtn" type="button">中文</button>
+          <a
+            class="external"
+            href="https://github.com/EeeEricxiao/aisleflux"
+            target="_blank"
+            rel="noopener"
+            >GitHub<svg class="ico"><use href="#arrow" /></svg
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <section id="lab" aria-labelledby="pageTitle">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow" data-zh="多机器人持续路径规划">
+              Lifelong multi-agent path finding
+            </div>
+            <h1 id="pageTitle" data-zh="仓库调度实验室">Fleet dispatch lab</h1>
+          </div>
+          <div class="actions">
+            <button id="edit" class="btn">
+              <svg class="ico"><use href="#pen" /></svg><span data-zh="编辑仓库">Edit floor</span>
+            </button>
+            <button id="save" class="btn">
+              <svg class="ico"><use href="#download" /></svg
+              ><span data-zh="下载回放">Save replay</span>
+            </button>
+          </div>
+        </div>
+        <form id="settings" class="settings card">
+          <label class="mapLabel"
+            ><span data-zh="布局">Floor plan</span>
+            <select id="layout">
+              <option value="racks" data-zh="货架仓库">Warehouse</option>
+              <option value="gates" data-zh="狭窄关口">Narrow gates</option>
+              <option value="docks" data-zh="两侧装卸区">Cross-dock</option>
+              <option value="alleys" data-zh="尽头巷道">Blind alleys</option>
+              <option value="open" data-zh="开阔场地">Open floor</option>
+              <option value="custom" data-zh="自定义" hidden>Custom</option>
+            </select>
+          </label>
+          <label class="botLabel"
+            ><span data-zh="机器人">Robots</span
+            ><input id="robots" type="number" min="1" max="256" value="96" required
+          /></label>
+          <label class="modelLabel"
+            ><span data-zh="规划策略">Planner</span>
+            <select id="policy">
+              <option value="neural" data-zh="神经网络 + PIBT">Neural + PIBT</option>
+              <option value="linear" data-zh="线性模型 + PIBT">Linear + PIBT</option>
+              <option value="keep" data-zh="保持朝向">Momentum</option>
+              <option value="lane" data-zh="交替车道">Lane rule</option>
+              <option value="pibt" data-zh="最短路 PIBT">PIBT</option>
+            </select>
+          </label>
+          <label class="seedLabel"
+            ><span data-zh="订单种子">Job seed</span>
+            <span class="seedWrap"
+              ><input type="number" id="seed" value="17" min="0" max="4294967295" required /><button
+                id="shuffleBtn"
+                type="button"
+                title="Shuffle jobs"
+              >
+                <svg class="ico"><use href="#shuffle" /></svg></button
+            ></span>
+          </label>
+          <label class="drainLabel"
+            ><input type="checkbox" id="drain" role="switch" checked /><span data-zh="尽头优先疏通"
+              >Drain dead ends</span
+            ></label
+          >
+        </form>
+        <div id="tools" class="tools card" hidden>
+          <div id="brushes" role="group" aria-label="Paint">
+            <button data-brush="#" class="btn selected" data-zh="货架">Shelf</button>
+            <button data-brush="." class="btn" data-zh="擦除">Erase</button>
+            <button data-brush="o" class="btn" data-zh="站点">Dock</button>
+          </div>
+          <div class="toolActions">
+            <button id="undo" class="textBtn" data-zh="撤销">Undo</button
+            ><button id="cancel" class="textBtn" data-zh="取消">Cancel</button
+            ><button class="btn primary" id="apply" data-zh="应用布局">Apply floor</button>
+          </div>
+        </div>
+        <p id="error" hidden role="alert"></p>
+        <div class="grid">
+          <div class="stage card">
+            <div class="floor">
+              <div class="floorTop">
+                <span id="status" class="status"></span><span id="dimensions"></span>
+                <button id="heat" aria-pressed="false">
+                  <span class="swatch"></span><span data-zh="流量">Traffic</span>
+                </button>
+              </div>
+              <canvas
+                id="map"
+                width="1144"
+                height="638"
+                aria-label="Warehouse. Click a robot to inspect its next move."
+                tabindex="0"
+              ></canvas>
+              <div id="legend">
+                <span><i class="mini robot"></i><span data-zh="机器人">Robot</span></span>
+                <span><i class="mini chosen"></i><span data-zh="当前跟踪">Selected</span></span>
+                <span><i class="mini goal"></i><span data-zh="任务目标">Goal</span></span>
+                <span class="hint" id="legendHint" data-zh="点击机器人查看决策"
+                  >Pick a robot to inspect</span
+                >
+              </div>
+              <div
+                id="paintHelp"
+                hidden
+                data-zh="点击或拖动绘制。添加至少两个站点，可将订单限定到站点。"
+              >
+                Click or drag to paint. Add two or more docks to restrict jobs to those tiles.
+              </div>
+              <div id="busy"><span data-zh="计算路线中…">Planning routes…</span></div>
+            </div>
+            <div class="timeline">
+              <button class="play" id="toggle" title="Play or pause">
+                <svg class="ico"><use href="#pause" /></svg>
+              </button>
+              <button id="once" title="One step">
+                <svg class="ico"><use href="#step" /></svg>
+              </button>
+              <button id="rewind" title="Restart">
+                <svg class="ico"><use href="#restart" /></svg>
+              </button>
+              <input id="time" aria-label="Tick" type="range" min="0" max="640" value="0" />
+              <output for="time" id="timeLabel">0 / 640</output>
+              <select id="speed" aria-label="Playback speed">
+                <option value="1.5">0.5×</option>
+                <option value="3" selected>1×</option>
+                <option value="6">2×</option>
+                <option value="12">4×</option>
+              </select>
+            </div>
+          </div>
+          <aside>
+            <article class="card chartCard">
+              <div class="cardTitle">
+                <h2 data-zh="完成订单">Jobs delivered</h2>
+                <span class="pill" id="lift">—</span>
+              </div>
+              <div class="scoreline">
+                <div>
+                  <span class="caption"><i></i><span id="scoreName"></span></span
+                  ><strong id="score">—</strong>
+                </div>
+                <div>
+                  <span class="caption"><i></i><span id="refName"></span></span
+                  ><strong id="other">—</strong>
+                </div>
+              </div>
+              <canvas id="chart" aria-label="Completed jobs over time"></canvas>
+              <div class="metrics">
+                <div><span data-zh="每步交单">Jobs / tick</span><b id="rate">—</b></div>
+                <div><span data-zh="等待占比">Wait actions</span><b id="idle">—</b></div>
+              </div>
+            </article>
+            <article class="card watchCard">
+              <div class="cardTitle">
+                <h2>
+                  <svg class="ico orange"><use href="#scan" /></svg><span id="watchName"></span>
+                </h2>
+                <div class="arrows">
+                  <button id="prevBot" title="Previous robot">
+                    <svg class="ico"><use href="#next" /></svg></button
+                  ><button id="nextBot" title="Next robot">
+                    <svg class="ico"><use href="#next" /></svg>
+                  </button>
+                </div>
+              </div>
+              <p id="route" class="caption"></p>
+              <div class="rankTitle caption">
+                <span data-zh="下一步">Next action</span
+                ><span data-zh="策略得分">Policy score</span>
+              </div>
+              <div id="ranks"></div>
+              <p id="decision"></p>
+              <button id="explain" class="explain">
+                <span data-zh="查看得分明细">Inspect score breakdown</span
+                ><svg class="ico"><use href="#next" /></svg>
+              </button>
+            </article>
+          </aside>
+        </div>
+        <details>
+          <summary data-zh="如何理解动作得分与回放？">How do the scores and replays work?</summary>
+          <p
+            data-zh="模型为每个方向打分。进度、占用、交通历史等 32 个输入交给一个 8 单元的小网络。分数表示偏好程度。预约、最高优先级与尽头疏通规则会改变最终选择。橙色虚线标出忽略其他机器人的一条最短路。"
+          >
+            Each neighbor gets a preference score from distance and, for the neural policy, an
+            eight-unit network with 32 inputs. Reservations, priority and dead-end rules can change
+            the chosen action. The orange dashed line shows one shortest route ignoring other
+            robots.
+          </p>
+          <p
+            data-zh="两种策略共享初始位置和每台机器人的订单序列。切换疏通规则会同时影响双方。下载完整 640 步后可在本地复核。此处的单次运行不能代表整体基准。"
+          >
+            Both policies use identical starts and per-robot job streams. The drain switch affects
+            both. Save the full 640 ticks and audit them locally. This one run can differ from the
+            benchmark.
+          </p>
+          <code>aisleflux audit run.aflux --reproduce</code>
+        </details>
+      </section>
+      <section id="study" hidden>
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow" data-zh="独立测试集 · 3,072 次回放">
+              Held-out study · 3,072 replays
+            </div>
+            <h1 data-zh="公开地图上的表现">Performance on public maps</h1>
+          </div>
+          <a
+            class="btn"
+            href="https://github.com/EeeEricxiao/aisleflux/blob/main/results/trials.csv"
+            target="_blank"
+            rel="noopener"
+            ><span data-zh="逐次数据">Trial data</span><svg class="ico"><use href="#arrow" /></svg
+          ></a>
+        </div>
+        <div class="studyControl">
+          <span data-zh="神经策略对比">Neural planner vs.</span
+          ><select id="baseline" aria-label="Benchmark baseline"></select>
+        </div>
+        <div id="overview" class="studyStats"></div>
+        <article class="card comparison">
+          <div class="cardTitle">
+            <h2 data-zh="各地图与密度的交单量变化">Delivery change by map and fleet density</h2>
+          </div>
+          <div id="matrix"></div>
+          <p
+            class="note"
+            data-zh="每格展示相同地图与密度下 16 组订单的平均交单量变化。每个均值加一单后计算相对变化。详情见研究方案。"
+          >
+            Each cell compares mean deliveries over 16 job streams. We add one job to each mean
+            before computing the relative change. See the protocol for details.
+          </p>
+        </article>
+        <article class="card comparison">
+          <div class="cardTitle"><h2 data-zh="吞吐与等待">Throughput and waiting</h2></div>
+          <div id="aggregate"></div>
+          <p
+            class="note"
+            data-zh="每次预热 256 步，随后统计 1,024 步。零交单指统计期内无交单的机器人占比。区间基于配对种子重采样，限定于这些地图和训练后的模型。"
+          >
+            Each run has 256 warm-up ticks and 1,024 measured ticks. Inactive is the fraction of
+            robots with no delivery during measurement. Intervals resample paired seeds conditional
+            on these maps and fitted models.
+          </p>
+          <div class="studyLinks">
+            <a
+              href="https://github.com/EeeEricxiao/aisleflux/blob/main/docs/protocol.md"
+              target="_blank"
+              rel="noopener"
+              data-zh="研究方案 ↗"
+              >Study protocol ↗</a
+            ><a href="https://www.movingai.com/benchmarks/mapf.html" target="_blank" rel="noopener"
+              >Moving AI Lab ↗</a
+            >
+          </div>
+        </article>
+      </section>
+      <dialog id="inspector" aria-labelledby="titleInfo">
+        <div class="cardTitle">
+          <div>
+            <div class="eyebrow" id="tickInfo"></div>
+            <h2 id="titleInfo" data-zh="这一步如何打分">Inside a decision</h2>
+          </div>
+          <form method="dialog"><button class="btn" id="close" data-zh="关闭">Close</button></form>
+        </div>
+        <label class="infoSelect"
+          ><span data-zh="检查方向">Inspect action</span
+          ><select id="inspectDir"></select
+        ></label>
+        <div id="terms"></div>
+        <p class="note" id="ruleInfo"></p>
+        <div id="hiddenPanel">
+          <h3 data-zh="8 个隐藏单元的贡献">Eight hidden contributions</h3>
+          <div id="units"></div>
+          <p
+            class="note"
+            data-zh="每个单元先对 32 个输入做加权求和，经过截断的 ReLU，再乘以输出权重。显示值经过四舍五入。"
+          >
+            Each unit combines 32 inputs, applies a clipped ReLU and multiplies by its output
+            weight. Displayed values are rounded.
+          </p>
+        </div>
+        <div id="inputPanel">
+          <h3 data-zh="网络输入">Network inputs</h3>
+          <div id="inputs"></div>
+        </div>
+      </dialog>
+      <footer>
+        <span
+          ><svg class="ico"><use href="#tick" /></svg><span id="verification"></span></span
+        ><span>WebAssembly · AisleFlux 0.1.0</span>
+      </footer>
+    </main>
+    <script>
+      const BUNDLE = {"wasm":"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","models":{"neural":[40,46,-222,82,49,205,89,-73,-3,-9,15,-8,31,-100,404,137,-353,-7,91,-5,50,-33,17,-14,45,-54,-144,112,13,-69,100,30,67,-11,66,-115,128,72,-171,38,1,-119,10,-220,7,210,28,217,145,-118,127,-12,-41,-10,-169,54,-85,95,78,8,-23,-22,14,30,1,176,160,-2,-12,195,31,36,30,71,-52,31,-125,-10,26,63,77,72,13,2,-9,-61,-25,53,-94,19,-79,74,-31,-55,-26,21,-108,-31,35,-49,94,-4,16,-70,86,-160,-30,111,48,119,32,-29,25,-100,-203,-27,-95,-46,50,-39,61,96,-58,-68,146,-90,-84,-127,2,-125,-168,-86,-4,-34,71,137,-26,30,-110,-186,-181,69,-108,-10,81,21,-104,41,-177,-91,76,136,70,-88,-39,-50,-195,162,107,73,-162,-140,59,-148,-92,59,-9,-21,-98,-29,18,-53,-125,-171,56,-27,-11,-31,-24,165,16,-22,-72,-80,-52,31,-16,41,-27,78,212,14,-74,57,151,59,-139,-204,-149,99,-3,-74,90,69,17,-15,184,18,-22,88,-45,173,60,9,24,-123,-22,101,-138,173,-164,64,-16,126,192,145,-171,121,17,-137,120,210,-37,-134,6,5,-31,-129,-58,-136,-82,178,57,-47,85,-12,-100,42,73,43,60,-217,14,26,-161,-138,27,-72,-245,76,-2,29,-206,-132,17,14,121,-130,-73,-63,-131,-204,-89,56,-52,105,92,-13,181,-42,19,-88,68,225,-67,102,30,-94,20,-28,-208,78,-57,-134,33,92],"linear":[-121,17,-167,68,-53,188,46,52,-33,-9,41,-22,72,27,410,193,-429,19,88,2,35,-37,-19,-8,152,-41,-233,32,23,-131,-62,32]},"worker":"/** The browser and Node use exactly the same planner ABI and integer weights. */\nclass Engine {\n  constructor(bytes, models, rows) {\n    const instance = new WebAssembly.Instance(new WebAssembly.Module(bytes));\n    const e = (this.e = instance.exports);\n    if (e.af_version() !== 1) throw new Error(\"Unsupported planner ABI\");\n    this.models = models;\n    this.rows = rows.slice();\n    const width = rows[0]?.length || 0;\n    const height = rows.length;\n    const map = rows.join(\"\");\n    const n = map.replaceAll(\"#\", \"\").length;\n    if (\n      !width ||\n      !height ||\n      map.length > 16384 ||\n      !e.af_graph_bytes(n) ||\n      rows.some((r) => r.length !== width || /[^.#o]/.test(r))\n    )\n      throw new Error(\"layout\");\n    let end = e.__heap_base.value;\n    const alloc = (length) => {\n      const start = end;\n      end += Math.ceil(length / 8) * 8;\n      return start;\n    };\n    this.graph = alloc(e.af_graph_bytes(n));\n    this.state = alloc(e.af_state_bytes());\n    this.weights = alloc(296 * 2);\n    this.statsPtr = alloc(10 * 4);\n    this.infoPtr = alloc(5 * 36 * 4);\n    this.scratch = alloc(Math.max(map.length, 4096 * 8));\n    const pages = Math.ceil((end - e.memory.buffer.byteLength) / 65536);\n    if (pages > 0) e.memory.grow(pages);\n    this.mem = e.memory.buffer;\n    new Uint8Array(this.mem, this.scratch, map.length).set(new TextEncoder().encode(map));\n    const code = e.af_graph_init(this.graph, e.af_graph_bytes(n), this.scratch, width, height);\n    if (code) throw new Error(code === 3 ? \"disconnected\" : code === 2 ? \"stations\" : \"layout\");\n    this.free = n;\n  }\n\n  reset({ robots, seed, policy, drain = true, watch = -1, assignments = null }) {\n    const p = [\"pibt\", \"keep\", \"lane\", \"linear\", \"neural\"].indexOf(policy);\n    if (\n      p \u003c 0 ||\n      !Number.isInteger(robots) ||\n      robots \u003c 1 ||\n      robots > Math.min(this.free, 4096) ||\n      !Number.isInteger(seed) ||\n      seed \u003c 0 ||\n      seed > 4294967295 ||\n      !Number.isInteger(watch) ||\n      watch \u003c -1 ||\n      watch >= robots\n    )\n      throw new Error(\"options\");\n    this.robots = 0;\n    if (p >= 3) {\n      const w = this.models[policy];\n      if (\n        !w ||\n        w.length !== (p === 3 ? 32 : 296) ||\n        w.some((x) => !Number.isInteger(x) || Math.abs(x) > 2048)\n      )\n        throw new Error(\"weights\");\n      new Int16Array(this.mem, this.weights, w.length).set(w);\n    }\n    if (assignments) {\n      if (\n        Array.isArray(assignments) &&\n        assignments.every((v) => Array.isArray(v) && v.length === 2)\n      ) {\n        assignments = assignments.flat();\n      }\n      if (\n        assignments.length !== 2 * robots ||\n        assignments.some((x) => !Number.isInteger(x) || x \u003c 0 || x > 16383)\n      )\n        throw new Error(\"assignments\");\n      new Uint16Array(this.mem, this.scratch, assignments.length).set(assignments);\n    }\n    const status = this.e.af_reset(\n      this.graph,\n      this.state,\n      robots,\n      seed,\n      p,\n      p \u003c 3 ? 0 : this.weights,\n      assignments ? this.scratch : 0,\n      drain ? 1 : 0\n    );\n    if (status || this.e.af_watch(this.state, watch)) throw new Error(\"reset\");\n    this.robots = robots;\n    this.watch = watch;\n    this.time = 0;\n  }\n\n  stats() {\n    this.e.af_stats(this.state, this.statsPtr);\n    return new Int32Array(this.mem, this.statsPtr, 10).slice();\n  }\n\n  run(ticks) {\n    if (!this.robots || !Number.isInteger(ticks) || ticks \u003c 0 || ticks + this.time > 65535)\n      throw new Error(\"horizon\");\n    const stride = this.robots * 2;\n    const frames = new Uint16Array((ticks + 1) * stride);\n    const pair = new Uint16Array(this.mem, this.scratch, stride * 2);\n    const info = new Int32Array(this.mem, this.infoPtr, 5 * 36);\n    const decisions = this.watch \u003c 0 ? null : new Int32Array(ticks * info.length);\n    if (this.e.af_run(this.graph, this.state, 0, this.scratch)) throw new Error(\"snapshot\");\n    frames.set(pair.subarray(0, stride));\n    for (let t = 0; t \u003c ticks; ++t) {\n      if (this.e.af_run(this.graph, this.state, 1, this.scratch)) throw new Error(\"step\");\n      frames.set(pair.subarray(stride), (t + 1) * stride);\n      if (decisions) {\n        this.e.af_inspect(this.state, this.infoPtr);\n        decisions.set(info, t * info.length);\n      }\n    }\n    this.time += ticks;\n    return { frames, decisions, stats: this.stats() };\n  }\n}\n\n/** Check every motion and job in a fresh seeded browser episode without WASM. */\nfunction verify(rows, spec, frames) {\n  const { robots: n, seed, ticks } = spec;\n  const width = rows[0].length;\n  const tiles = rows.join(\"\");\n  const free = [],\n    docks = [];\n  for (let i = 0; i \u003c tiles.length; ++i) {\n    if (tiles[i] !== \"#\") free.push(i);\n    if (tiles[i] === \"o\") docks.push(i);\n  }\n  const goals = docks.length ? docks : free.slice();\n  const ordinal = new Int32Array(tiles.length).fill(-1);\n  goals.forEach((tile, i) => {\n    ordinal[tile] = i;\n  });\n  const mix = (value) => {\n    let x = Math.imul(value ^ (value >>> 16), 0x7feb352d);\n    x = Math.imul(x ^ (x >>> 15), 0x846ca68b);\n    return (x ^ (x >>> 16)) >>> 0;\n  };\n  const goal = (id, job, pos) => {\n    const hash = mix(\n      seed ^ 0xe3271241 ^ Math.imul(id + 1, 0x9e3779b9) ^ Math.imul(job, 0x85ebca6b)\n    );\n    const omit = ordinal[pos];\n    const pick = hash % (goals.length - Number(omit >= 0));\n    return goals[pick + Number(omit >= 0 && pick >= omit)];\n  };\n  if (frames.length !== (ticks + 1) * n * 2) throw new Error(\"size\");\n  const owner = new Int32Array(tiles.length).fill(-1);\n  const count = new Int32Array(n);\n  const jobs = new Int32Array(ticks + 1);\n  const waits = new Int32Array(ticks + 1);\n  for (let id = 0; id \u003c n; ++id) {\n    const i = id + (mix(seed ^ Math.imul(id + 1, 0xc2b2ae35)) % (free.length - id));\n    const pos = free[i];\n    free[i] = free[id];\n    if (frames[2 * id] !== pos || frames[2 * id + 1] !== goal(id, 0, pos)) throw new Error(\"start\");\n    owner[pos] = id;\n  }\n  const nextOwner = new Int32Array(tiles.length);\n  for (let t = 1; t \u003c= ticks; ++t) {\n    nextOwner.fill(-1);\n    jobs[t] = jobs[t - 1];\n    waits[t] = waits[t - 1];\n    for (let id = 0; id \u003c n; ++id) {\n      const q = (t * n + id) * 2;\n      const a = frames[q - 2 * n],\n        b = frames[q],\n        g = frames[q - 2 * n + 1];\n      const dy = Math.abs(Math.floor(a / width) - Math.floor(b / width));\n      if (b >= tiles.length || tiles[b] === \"#\" || Math.abs((a % width) - (b % width)) + dy > 1)\n        throw new Error(\"motion\");\n      if (nextOwner[b] !== -1) throw new Error(\"vertex\");\n      if (a !== b && owner[b] !== -1 && frames[(t * n + owner[b]) * 2] === a)\n        throw new Error(\"swap\");\n      nextOwner[b] = id;\n      if (a === b) ++waits[t];\n      if (b === g) ++jobs[t];\n      if (frames[q + 1] !== (b === g ? goal(id, ++count[id], b) : g)) throw new Error(\"job\");\n    }\n    owner.set(nextOwner);\n  }\n  return { jobs, waits };\n}\nlet planner,\n  signature = \"\";\n\nself.onmessage = ({ data }) => {\n  const { id, spec, rows, bytes, models, followOnly } = data;\n  try {\n    const key = rows.join(\"\\n\");\n    if (!planner || key !== signature) {\n      planner = new Engine(bytes, models, rows);\n      signature = key;\n    }\n    function simulate(options) {\n      planner.reset(options);\n      const r = planner.run(options.ticks);\n      const counts = verify(rows, options, r.frames);\n      if (counts.jobs.at(-1) !== r.stats[1] || counts.waits.at(-1) !== r.stats[3]) {\n        throw new Error(\"audit\");\n      }\n      return { ...r, ...counts };\n    }\n    const current = simulate(spec);\n    const result = { id, current };\n    if (!followOnly) {\n      const other = simulate({ ...spec, watch: -1, policy: spec.reference });\n      result.other = { jobs: other.jobs, waits: other.waits };\n    }\n    const transfers = Object.values(current).map((a) => a.buffer);\n    if (result.other) transfers.push(result.other.jobs.buffer, result.other.waits.buffer);\n    self.postMessage(result, transfers);\n  } catch (err) {\n    self.postMessage({ id, error: err.message });\n  }\n};","study":{"cells":[["empty-32-32",10],["empty-32-32",25],["empty-32-32",40],["maze-32-32-2",10],["maze-32-32-2",25],["maze-32-32-2",40],["maze-32-32-4",10],["maze-32-32-4",25],["maze-32-32-4",40],["random-32-32-20",10],["random-32-32-20",25],["random-32-32-20",40],["random-64-64-20",10],["random-64-64-20",25],["random-64-64-20",40],["room-32-32-4",10],["room-32-32-4",25],["room-32-32-4",40],["warehouse-10-20-10-2-1",10],["warehouse-10-20-10-2-1",25],["warehouse-10-20-10-2-1",40],["warehouse-10-20-10-2-2",10],["warehouse-10-20-10-2-2",25],["warehouse-10-20-10-2-2",40]],"measured_moves":2234253312,"neural_vs":{"keep":{"ci95_pct":[19.373229239108195,24.1993712093429],"median_pct":22.94441646157491,"per_cell_pct":[3.2354817257712165,5.821561250325358,10.362838013714715,11.745238838588822,27.35344963067736,22.50755287009063,32.94127060329652,28.073454131794918,41.64097914777878,3.8332477991394054,15.717007941665662,23.381280053059193,4.2618469314505525,23.911294095630197,30.76380544381172,2.424133056633293,13.454002983590252,35.04185481528428,31.989027465412654,44.29295226409706,47.969699205587936,12.95166185114416,22.431366462770708,44.4260855226628],"ties":0,"wins":24},"lane":{"ci95_pct":[15.239065273703345,17.5372722967012],"median_pct":16.299809285956137,"per_cell_pct":[2.6711478242090525,5.353514532230053,10.664590001198082,15.764279707613692,33.638425066996504,-3.527474035778011,5.908975012748607,444.83235395782924,325.34712768853797,4.364732957701767,16.835338864298578,24.77912277943719,5.264882252491954,24.13353497731505,29.720134749935223,2.9816444404124676,15.321162127736997,29.781240483199678,14.667396903401531,34.614853263336556,48.68277975484381,11.810982394135738,22.974058322178358,58.79484371300023],"ties":0,"wins":23},"linear":{"ci95_pct":[0.26373318987813144,1.0759509989124492],"median_pct":0.8236971597392007,"per_cell_pct":[0.1619614452754714,0.0906430621688381,-0.03130882483678432,0.7600923371431811,11.304168669734228,1.107648046032117,34.55620343375445,34.01921605305671,45.49264295027007,-0.5802196140689109,-0.6525069506175152,0.5956756482725423,-0.6670476583067075,0.8873019823352202,3.091148729354587,-1.3898943101201655,-2.110899449106729,5.589279814998349,16.299354451283588,16.094771241830074,23.555747232661783,0.07263695580861373,-0.577283997972522,13.815864495957108],"ties":0,"wins":17},"memoryless":{"ci95_pct":[1.1861356630702877,4.96697896743921],"median_pct":3.6435415515514546,"per_cell_pct":[0.0262995252935605,0.02739940504148386,0.7365399371350945,0.11188185276347351,14.081582374265311,5.810919309514251,29.22921365792954,20.283882783882778,36.77989844160392,0.5197584651838172,1.0134420491913598,3.4684140544204656,0.25719824121790413,4.316864129064779,5.836337304565675,0.9395933368901543,3.432705907953437,3.8186690486824437,5.3127421525578145,14.770318021201412,25.20264294261485,-0.13386724344547352,0.43286448905937025,16.785989316745177],"ties":0,"wins":23},"pibt":{"ci95_pct":[20.91945714237867,28.3975421613949],"median_pct":23.22757237853821,"per_cell_pct":[2.3176046486602875,6.019119416342189,14.782269088068745,14.68119192566486,39.92057325390659,18.714108771534743,55.83380228850121,77.74018944519621,80.94741718786193,4.7366849178695825,18.594780095728346,30.507415567759555,5.6245703868262,31.126719653560777,36.12976912408561,3.4728974234321752,20.37353592909148,40.46474579064465,19.450141088307404,40.94746086686987,46.867981642417725,11.746621489030474,26.081608827984937,72.14839535191551],"ties":0,"wins":24},"plain":{"ci95_pct":[35.64086301377535,47.52411913221378],"median_pct":41.56679544115903,"per_cell_pct":[2.3176046486602875,6.019119416342189,14.782269088068745,17.005557371690095,43.9662447257384,39.11723955927955,34.00274215662553,16.059200353434953,27.56593451457501,188.69985181932933,5268.21665815023,6270.144462279293,236.03891987829613,454.24537514997627,271.0341504993793,42.1861300154482,113.09448201143199,203.20763666548083,19.450141088307404,40.94746086686987,46.867981642417725,11.746621489030474,26.081608827984937,72.14839535191551],"ties":0,"wins":24},"undrained":{"ci95_pct":[0.0,0.7756569114643114],"median_pct":0.1697568870281163,"per_cell_pct":[0.0,0.0,0.0,1.9773206450510061,4.507351044622121,-11.044549443131956,-4.904990842490841,-3.265005523505582,2.5534987527898068,5.361828269273139,37.67724687442664,52.92863381801367,1.242289402822605,4.989534662466433,11.142811152247155,0.5759007678676875,0.3395137740562326,2.814692695872445,0.0,0.0,0.0,0.0,0.0,0.0],"ties":9,"wins":12}},"policies":{"keep":{"end_age_p95":302.734375,"gridlocked_windows":0,"inactive_rate":0.010870276946315512,"jobs_per_tick_by_cell":[4.49627685546875,10.316650390625,14.30242919921875,0.97650146484375,1.552490234375,1.049560546875,0.7618408203125,0.75018310546875,0.6722412109375,3.0911865234375,5.54022216796875,5.888671875,6.20587158203125,9.78326416015625,9.34521484375,2.02838134765625,3.06756591796875,2.31036376953125,3.581298828125,5.76934814453125,4.9622802734375,9.23040771484375,18.08941650390625,18.13629150390625],"mean_jobs_per_tick":5.912831624348958,"wait_rate":0.16253609379695008,"work_per_robot_tick":0.525298832338184},"lane":{"end_age_p95":304.1614583333333,"gridlocked_windows":0,"inactive_rate":0.05939289343821471,"jobs_per_tick_by_cell":[4.52099609375,10.36248779296875,14.263427734375,0.94256591796875,1.47943115234375,1.33306884765625,0.95654296875,0.17559814453125,0.22320556640625,3.075439453125,5.4871826171875,5.82269287109375,6.146728515625,9.7657470703125,9.42041015625,2.01739501953125,3.01788330078125,2.404052734375,4.1224365234375,6.1842041015625,4.9384765625,9.3245849609375,18.00958251953125,16.4951171875],"mean_jobs_per_tick":5.853719075520833,"wait_rate":0.15181312416043166,"work_per_robot_tick":0.5243683281200542},"linear":{"end_age_p95":273.3671875,"gridlocked_windows":0,"inactive_rate":0.008542420002618413,"jobs_per_tick_by_cell":[4.63427734375,10.90740966796875,15.78961181640625,1.08306884765625,1.7764892578125,1.27191162109375,0.752685546875,0.71685791015625,0.6544189453125,3.22845458984375,6.4532470703125,7.22271728515625,6.51385498046875,12.01617431640625,11.85400390625,2.10687255859375,3.55548095703125,2.955078125,4.0645751953125,7.1708984375,5.9429931640625,10.41845703125,22.27593994140625,23.01422119140625],"mean_jobs_per_tick":6.932487487792969,"wait_rate":0.09061718285424568,"work_per_robot_tick":0.5899935705027607},"memoryless":{"end_age_p95":284.109375,"gridlocked_windows":0,"inactive_rate":0.00926832438080224,"jobs_per_tick_by_cell":[4.64056396484375,10.914306640625,15.66925048828125,1.090087890625,1.73321533203125,1.21533203125,0.78375244140625,0.798828125,0.6961669921875,3.193115234375,6.3468017578125,7.02215576171875,6.45379638671875,11.62109375,11.5465087890625,2.0582275390625,3.3648681640625,3.0054931640625,4.48870849609375,7.253662109375,5.86480712890625,10.44000244140625,22.0518798828125,22.42889404296875],"mean_jobs_per_tick":6.8617299397786455,"wait_rate":0.06522839694478119,"work_per_robot_tick":0.5875950720715155},"neural":{"end_age_p95":252.33854166666666,"gridlocked_windows":0,"inactive_rate":0.005966094247084004,"jobs_per_tick_by_cell":[4.64178466796875,10.91729736328125,15.78466796875,1.09130859375,1.9774169921875,1.2860107421875,1.01312255859375,0.9610595703125,0.95257568359375,3.209716796875,6.4111328125,7.2657470703125,6.47039794921875,12.122802734375,12.220458984375,2.07757568359375,3.48040771484375,3.12030029296875,4.72723388671875,8.3251953125,7.3431396484375,10.426025390625,22.1473388671875,26.1939697265625],"mean_jobs_per_tick":7.256945292154948,"wait_rate":0.06681639695492983,"work_per_robot_tick":0.6140845542552896},"pibt":{"end_age_p95":317.6953125,"gridlocked_windows":0,"inactive_rate":0.01880037881518665,"jobs_per_tick_by_cell":[4.53662109375,10.29742431640625,13.751708984375,0.95147705078125,1.4129638671875,1.0831298828125,0.6497802734375,0.540283203125,0.5260009765625,3.06451416015625,5.40576171875,5.56707763671875,6.12579345703125,9.244873046875,8.976806640625,2.0078125,2.89117431640625,2.22113037109375,3.95733642578125,5.90631103515625,4.99951171875,9.3299560546875,17.565673828125,15.21551513671875],"mean_jobs_per_tick":5.6761932373046875,"wait_rate":0.15800411307794762,"work_per_robot_tick":0.5103485190032709},"plain":{"end_age_p95":632.859375,"gridlocked_windows":3,"inactive_rate":0.10358865330477006,"jobs_per_tick_by_cell":[4.53662109375,10.29742431640625,13.751708984375,0.93255615234375,1.37322998046875,0.92413330078125,0.75579833984375,0.82794189453125,0.74652099609375,1.11114501953125,0.11846923828125,0.11309814453125,1.9248046875,2.18646240234375,3.29290771484375,1.46087646484375,1.63275146484375,1.0284423828125,3.95733642578125,5.90631103515625,4.99951171875,9.3299560546875,17.565673828125,15.21551513671875],"mean_jobs_per_tick":4.332883199055989,"wait_rate":0.3756130486138134,"work_per_robot_tick":0.3831672736170984},"undrained":{"end_age_p95":363.7447916666667,"gridlocked_windows":0,"inactive_rate":0.0128002790725531,"jobs_per_tick_by_cell":[4.64178466796875,10.91729736328125,15.78466796875,1.07012939453125,1.89208984375,1.44580078125,1.0654296875,0.9935302734375,0.9288330078125,3.04632568359375,4.6563720703125,4.750732421875,6.3909912109375,11.546630859375,10.99517822265625,2.065673828125,3.4686279296875,3.03485107421875,4.72723388671875,8.3251953125,7.3431396484375,10.426025390625,22.1473388671875,26.1939697265625],"mean_jobs_per_tick":6.994077046712239,"wait_rate":0.08267625326269622,"work_per_robot_tick":0.5939118630158133}},"trials":3072,"verified_moves":2792816640}};
+      (() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const text = (id, v) => {
+    $(id).textContent = v;
+  };
+  const nodes = [...document.querySelectorAll("[data-zh]")].map((el) => [el, el.textContent]);
+  const prefersQuiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let zh = navigator.language.toLowerCase().startsWith("zh");
+  const tr = (en, cn) => (zh ? cn : en);
+  const name = (key) =>
+    ({
+      neural: tr("Neural", "神经网络"),
+      linear: tr("Linear", "线性模型"),
+      keep: tr("Momentum", "保持朝向"),
+      lane: tr("Lane rule", "交替车道"),
+      plain: tr("Plain PIBT", "原始 PIBT"),
+      pibt: "PIBT",
+      memoryless: tr("No traffic field", "关闭交通场"),
+      undrained: tr("Neural, no drain", "神经网络，不疏通"),
+    })[key];
+  const number = (n) => n.toLocaleString(zh ? "zh-CN" : "en-US");
+  const signed = (v, places = 1) => (v > 0 ? "+" : "") + v.toFixed(places) + "%";
+  const bytes = Uint8Array.from(atob(BUNDLE.wasm), (c) => c.charCodeAt(0));
+  const C = 26,
+    R = 16,
+    T = 640;
+  const wall = "#",
+    free = ".",
+    dock = "o";
+  const shell = $("map"),
+    context = shell.getContext("2d");
+  const cache = document.createElement("canvas");
+  const chart = $("chart"),
+    plot = chart.getContext("2d");
+  let drawBox,
+    backgroundDirty = true,
+    worker,
+    req,
+    active,
+    running = false,
+    lastFrame = 0;
+  let position = 96,
+    custom,
+    draft = null,
+    brush = wall,
+    strokes = [],
+    stroke,
+    painting = false;
+  let frameId,
+    drawTick = -1,
+    seq = 0,
+    errorKey = "",
+    resumeEditor = false;
+  let route = [],
+    routeKey = "";
+  const TINY = 1e-6;
+  const buffer = new TextEncoder();
+  const isStudy = () => location.hash === "#study";
+  const keyOf = (x, y) => y * C + x;
+  const at = (frames, tick, robot, n) => frames[2 * (tick * n + robot)];
+
+  function preset(kind) {
+    if (kind === "custom") return custom.slice();
+    const rows = [];
+    for (let y = 0; y < R; y++) {
+      let row = "";
+      for (let x = 0; x < C; x++) {
+        let tile = free;
+        if (kind === "racks" || kind === "docks") {
+          const col = x >= 2 && x < 24 && (x - 2) % 8 < 6;
+          if (col && y >= 1 && y < 15 && (y - 1) % 4 < 2) tile = wall;
+          if (kind === "docks" && (x === 0 || x === C - 1)) tile = dock;
+        }
+        if (kind === "gates") {
+          if ((x === 8 || x === 17) && ![2, 3, 8, 12, 13].includes(y)) tile = wall;
+          if ((x === 12 || x === 13) && y > 3 && y < 12) tile = wall;
+        }
+        if (kind === "alleys") {
+          if (y >= 2 && y <= 13 && (y <= 6 || y >= 9) && x >= 2 && x < 24) {
+            if (y === 2 || y === 13 || x % 3 !== 0) tile = wall;
+          }
+        }
+        row += tile;
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function fail(key) {
+    errorKey = key;
+    const message = {
+      layout: tr("Leave at least two open tiles.", "请至少保留两个可通行格。"),
+      disconnected: tr(
+        "The floor is disconnected. Open a passage and apply again.",
+        "有区域无法到达。请留出相连通道，再应用布局。"
+      ),
+      stations: tr(
+        "Place at least two docks, or remove all docks.",
+        "请放置至少两个站点，或清空全部站点。"
+      ),
+      robots: tr(
+        "Reduce the fleet to fit on the open tiles.",
+        "可用格不足，请减少机器人数量或移除部分货架。"
+      ),
+      settings: tr(
+        "Enter a whole fleet size and job seed within the allowed range.",
+        "请在范围内输入整数机器人数量和订单种子。"
+      ),
+    };
+    text(
+      "error",
+      !key
+        ? ""
+        : message[key] ||
+            tr(
+              "Planner failed. Try a recent browser with WebAssembly SIMD support.",
+              "规划器运行失败。请用支持 WebAssembly SIMD 的较新浏览器。"
+            )
+    );
+    $("error").hidden = !key;
+  }
+
+  function synchronize() {
+    const locked = Boolean(req) || !active;
+    $("busy").hidden = !req;
+    $("settings").hidden = !!draft;
+    $("tools").hidden = !draft;
+    $("legend").hidden = !!draft;
+    $("paintHelp").hidden = !draft;
+    shell.classList.toggle("editing", !!draft);
+    $("edit").disabled = !!draft || locked;
+    $("heat").disabled = !!draft || locked;
+    $("explain").disabled = !!draft || locked;
+    $("save").disabled = !!draft || locked;
+    for (const item of document.querySelectorAll(".timeline>*:not(output),.arrows button")) {
+      item.disabled = !!draft || locked;
+    }
+    for (const item of document.querySelectorAll("#tools button")) item.disabled = !!req;
+    $("undo").disabled = !strokes.length || !!req;
+    $("status").classList.toggle("paused", !running || !!draft || !!req);
+    text(
+      "status",
+      draft
+        ? tr("Edit floor", "编辑布局")
+        : req
+          ? tr("Planning", "规划中")
+          : running
+            ? tr("Running", "运行中")
+            : position >= T
+              ? tr("Complete", "已完成")
+              : tr("Paused", "已暂停")
+    );
+    $("toggle")
+      .querySelector("use")
+      .setAttribute("href", running ? "#pause" : "#play");
+  }
+
+  function startWorker() {
+    const url = URL.createObjectURL(new Blob([BUNDLE.worker], { type: "text/javascript" }));
+    worker = new Worker(url);
+    URL.revokeObjectURL(url);
+    worker.onmessage = ({ data }) => {
+      if (!req || data.id !== req.id) return;
+      const pending = req;
+      req = null;
+      if (data.error) {
+        fail(data.error);
+        running = false;
+        if (!draft && active) applySettings();
+      } else {
+        fail("");
+        active = { ...pending, current: data.current, other: data.other || active.other };
+        if (!pending.followOnly) position = pending.start;
+        if (draft) {
+          custom = draft.slice();
+          $("layout").querySelector('[value="custom"]').hidden = false;
+          draft = null;
+          strokes = [];
+        }
+        running = pending.resume && position < T;
+        applySettings();
+      }
+      backgroundDirty = true;
+      heatTick = -1;
+      routeKey = "";
+      drawTick = -1;
+      synchronize();
+      paint();
+      animate();
+    };
+    worker.onerror = () => {
+      req = null;
+      running = false;
+      fail("worker");
+      synchronize();
+    };
+  }
+
+  function applySettings() {
+    const { kind, spec } = active;
+    $("layout").value = kind;
+    $("robots").value = spec.robots;
+    $("policy").value = spec.policy;
+    $("seed").value = spec.seed;
+    $("drain").checked = spec.drain;
+    $("robots").max = Math.min(256, active.rows.join("").replaceAll(wall, "").length);
+  }
+
+  function launch(follow = null) {
+    const followOnly = follow !== null;
+    if (followOnly && (!active || draft || req)) return;
+    const kind = draft ? "custom" : $("layout").value;
+    const rows = draft ? draft.slice() : preset(kind);
+    const n = $("robots").valueAsNumber;
+    const seed = $("seed").valueAsNumber;
+    if (
+      !Number.isInteger(n) ||
+      n < 1 ||
+      n > 256 ||
+      !Number.isInteger(seed) ||
+      seed < 0 ||
+      seed > 4294967295
+    ) {
+      fail("settings");
+      return;
+    }
+    if (n > rows.join("").replaceAll(wall, "").length) {
+      fail("robots");
+      return;
+    }
+    const policy = $("policy").value;
+    const watch = followOnly ? follow : Math.min(n - 1, active?.spec.watch ?? 6);
+    const spec = {
+      robots: n,
+      seed,
+      ticks: T,
+      watch,
+      drain: $("drain").checked,
+      policy,
+      reference: policy === "pibt" ? "neural" : "pibt",
+    };
+    const resume = draft ? resumeEditor : (req?.resume ?? (active ? running : !prefersQuiet));
+    req = {
+      id: ++seq,
+      kind,
+      rows,
+      spec,
+      resume,
+      followOnly,
+      start: active ? Math.min($("time").valueAsNumber, T) : position,
+    };
+    running = false;
+    animate();
+    synchronize();
+    worker.postMessage({ id: req.id, rows, spec, followOnly, bytes, models: BUNDLE.models });
+  }
+
+  function size(canvas) {
+    const box = canvas.getBoundingClientRect();
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(box.width * dpr));
+    const h = Math.max(1, Math.round(box.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      return true;
+    }
+    return false;
+  }
+
+  function round(c, x, y, w, h, r, fill, stroke = null) {
+    c.beginPath();
+    c.roundRect(x, y, w, h, r);
+    c.fillStyle = fill;
+    c.fill();
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.stroke();
+    }
+  }
+
+  function geometry() {
+    const w = shell.width,
+      h = shell.height;
+    const sx = Math.min(w / (C + 1.35), h / ((R + 1) * 0.785));
+    const sy = Math.min(sx, h / (R + 1.05));
+    return { sx, sy, x: (w - C * sx) / 2, y: (h - R * sy) / 2 + sy * 0.1 };
+  }
+
+  function center(index) {
+    const { x, y, sx, sy } = drawBox;
+    return [x + ((index % C) + 0.5) * sx, y + (Math.floor(index / C) + 0.5) * sy];
+  }
+
+  function staticFloor(rows) {
+    const w = (cache.width = shell.width),
+      h = (cache.height = shell.height);
+    const c = cache.getContext("2d");
+    const { x, y, sx: u, sy: v } = (drawBox = geometry());
+    c.lineWidth = Math.max(1, u * 0.026);
+    round(
+      c,
+      x - u * 0.13,
+      y - v * 0.16,
+      C * u + u * 0.26,
+      R * v + v * 0.42,
+      0.22 * u,
+      "#0a1420",
+      "#3d5872"
+    );
+    const grad = c.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#223950");
+    grad.addColorStop(0.6, "#1c3248");
+    grad.addColorStop(1, "#192c42");
+    round(c, x, y, C * u, R * v, 0.07 * u, grad);
+    for (let j = 0; j < R; j++)
+      for (let i = 0; i < C; i++) {
+        const X = x + i * u,
+          Y = y + j * v,
+          tile = rows[j][i];
+        c.strokeStyle = "#90aff223";
+        c.strokeRect(X, Y, u, v);
+        if (tile === dock) {
+          round(c, X + 0.08 * u, Y + 0.1 * v, u * 0.84, v * 0.8, 0.12 * u, "#3a5376", "#91aef8");
+          c.fillStyle = "#cbdaff";
+          c.fillRect(X + 0.23 * u, Y + 0.28 * v, u * 0.54, v * 0.09);
+          c.fillRect(X + 0.23 * u, Y + 0.6 * v, u * 0.54, v * 0.09);
+        }
+      }
+    for (let j = 0; j < R; j++)
+      for (let i = 0; i < C; i++) {
+        if (rows[j][i] !== wall) continue;
+        const X = x + i * u,
+          Y = y + j * v,
+          top = Y - v * 0.1;
+        c.fillStyle = "#050d1a64";
+        c.fillRect(X + u * 0.1, Y + v * 0.15, u, v);
+        c.lineWidth = Math.max(1, u * 0.03);
+        round(
+          c,
+          X + 0.025 * u,
+          top + 0.19 * v,
+          0.95 * u,
+          0.93 * v,
+          u * 0.085,
+          "#293e57",
+          "#0b1c2e"
+        );
+        round(c, X + 0.022 * u, top, 0.956 * u, v * 0.94, u * 0.085, "#516782", "#7a90a8");
+        round(
+          c,
+          X + 0.135 * u,
+          top + 0.13 * v,
+          0.73 * u,
+          0.62 * v,
+          u * 0.045,
+          "#455b75",
+          "#354d69"
+        );
+        c.fillStyle = "#5d7490";
+        c.fillRect(X + 0.17 * u, top + 0.17 * v, u * 0.66, v * 0.52);
+        c.fillStyle = "#415876";
+        c.fillRect(X + 0.46 * u, top + 0.17 * v, 0.08 * u, v * 0.52);
+        c.fillStyle = "#8ca2b7";
+        c.fillRect(X + 0.18 * u, top + 0.16 * v, u * 0.64, v * 0.048);
+        c.fillStyle =
+          rows[j][i + 1] !== wall || !i || rows[j][i - 1] !== wall ? "#ffb769" : "#7990aa";
+        c.fillRect(X + 0.16 * u, top + 0.96 * v, u * 0.31, v * 0.062);
+      }
+    backgroundDirty = false;
+  }
+
+  function shortest(src, dest, rows) {
+    // The dashed line is a static shortest path. It can disagree with execution.
+    const parent = new Int32Array(C * R).fill(-1);
+    const queue = [src];
+    parent[src] = src;
+    for (let head = 0; head < queue.length && parent[dest] < 0; ++head) {
+      const a = queue[head];
+      for (const b of [a - C, a + 1, a + C, a - 1]) {
+        if (b < 0 || b >= C * R || parent[b] >= 0 || Math.abs((b % C) - (a % C)) > 1) continue;
+        if (rows[Math.floor(b / C)][b % C] === wall) continue;
+        queue.push(b);
+        parent[b] = a;
+      }
+    }
+    if (parent[dest] < 0) return [];
+    const path = [];
+    for (let b = dest; b !== src; b = parent[b]) path.push(b);
+    return path.reverse();
+  }
+
+  function marker(x, y, u, v, angle, selected, motion, delivered) {
+    const c = context;
+    const color = selected ? "#ff7842" : "#5bdfcc";
+    const edge = selected ? "#ab3d19" : "#14756e";
+    c.save();
+    c.translate(x, y);
+    if (delivered > 0) {
+      c.globalAlpha = delivered;
+      c.beginPath();
+      c.arc(0, 0, u * (0.44 + 0.3 * (1 - delivered)), 0, Math.PI * 2);
+      c.lineWidth = 0.06 * u;
+      c.strokeStyle = "#dbfff3";
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+    if (selected) {
+      c.beginPath();
+      c.arc(0, 0, u * 0.52, 0, Math.PI * 2);
+      c.fillStyle = "#ff764535";
+      c.fill();
+      c.strokeStyle = "#ffad77";
+      c.lineWidth = u * 0.054;
+      c.stroke();
+    }
+    round(c, -u * 0.35, -v * 0.21, u * 0.72, v * 0.69, 0.2 * v, "#050f1fa6");
+    round(c, -u * 0.33, -v * 0.27, u * 0.66, v * 0.66, 0.16 * v, edge);
+    c.lineWidth = Math.max(0.75, 0.025 * u);
+    round(
+      c,
+      -u * 0.33,
+      -v * 0.36,
+      u * 0.66,
+      v * 0.64,
+      0.15 * v,
+      color,
+      selected ? "#ffdab1" : "#b5f7e5"
+    );
+    c.rotate(angle);
+    if (motion) {
+      c.beginPath();
+      c.moveTo(-0.115 * u, -0.155 * v);
+      c.lineTo(0.13 * u, -0.03 * v);
+      c.lineTo(-0.115 * u, 0.1 * v);
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      c.lineWidth = 0.081 * u;
+      c.strokeStyle = selected ? "#692810" : "#115354";
+      c.stroke();
+    } else {
+      c.fillStyle = selected ? "#702d18" : "#15585a";
+      c.fillRect(-0.11 * u, -0.145 * v, 0.07 * u, 0.218 * v);
+      c.fillRect(0.035 * u, -0.145 * v, 0.07 * u, 0.218 * v);
+    }
+    c.restore();
+  }
+
+  let showHeat = false,
+    heatTick = -1,
+    visits;
+  function traffic(t) {
+    if (!showHeat || !t) return;
+    const counts = active.spec.robots,
+      start = Math.max(0, t - 32);
+    if (heatTick !== t) {
+      visits = new Uint8Array(C * R);
+      for (let k = start; k < t; k++)
+        for (let a = 0; a < counts; a++) {
+          ++visits[at(active.current.frames, k, a, counts)];
+        }
+      heatTick = t;
+    }
+    const { x, y, sx, sy } = drawBox;
+    for (let i = 0; i < visits.length; i++) {
+      if (!visits[i]) continue;
+      const value = visits[i] / (t - start);
+      context.fillStyle = `rgba(255,${Math.floor(60 + 135 * value)},64,${0.07 + 0.63 * value})`;
+      context.fillRect(x + (i % C) * sx, y + Math.floor(i / C) * sy, sx, sy);
+    }
+  }
+  function setHeat() {
+    $("heat").setAttribute("aria-pressed", String(showHeat));
+    $("legend").classList.toggle("showHeat", showHeat);
+    text(
+      "legendHint",
+      showHeat
+        ? tr("Occupancy · last 32 ticks", "过去 32 步的占用率")
+        : tr("Pick a robot to inspect", "点击机器人查看决策")
+    );
+  }
+
+  function renderFloor() {
+    if (!active || isStudy()) return;
+    if (size(shell)) backgroundDirty = true;
+    if (backgroundDirty) staticFloor(draft || active.rows);
+    const c = context;
+    c.clearRect(0, 0, shell.width, shell.height);
+    c.drawImage(cache, 0, 0);
+    if (draft) return;
+    const { spec, current, rows } = active;
+    const n = spec.robots,
+      watch = spec.watch,
+      { frames } = current,
+      t = Math.floor(position);
+    const fraction = position - t,
+      phase = fraction * fraction * (3 - 2 * fraction);
+    traffic(t);
+    const { sx: u, sy: v } = drawBox;
+    const from = (id) => at(frames, t, id, n);
+    const to = (id) => at(frames, Math.min(T, t + 1), id, n);
+    const selected = from(watch),
+      goal = frames[(t * n + watch) * 2 + 1];
+    const point = (id) => {
+      const [a, b] = center(from(id)),
+        [x, y] = center(to(id));
+      return [a + (x - a) * phase, b + (y - b) * phase];
+    };
+    const key = selected + "-" + goal;
+    if (routeKey !== key) {
+      route = shortest(selected, goal, rows);
+      routeKey = key;
+    }
+    c.lineJoin = "round";
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(...point(watch));
+    for (const b of route) c.lineTo(...center(b));
+    c.strokeStyle = "#ffac70";
+    c.lineWidth = 0.072 * u;
+    c.setLineDash([0.12 * u, 0.19 * u]);
+    c.stroke();
+    c.setLineDash([]);
+    c.beginPath();
+    for (let k = Math.max(0, t - 6); k <= t; k++) c.lineTo(...center(at(frames, k, watch, n)));
+    c.lineTo(...point(watch));
+    c.strokeStyle = "#ff81498c";
+    c.lineWidth = 0.12 * u;
+    c.stroke();
+    for (let id = 0; id < n; id++) {
+      if (id === watch) continue;
+      const a = from(id),
+        b = to(id);
+      const delivered = t && a === frames[((t - 1) * n + id) * 2 + 1] ? 1 - fraction : 0;
+      marker(
+        ...point(id),
+        u,
+        v,
+        Math.atan2(Math.floor(b / C) - Math.floor(a / C), (b % C) - (a % C)),
+        false,
+        a !== b,
+        delivered
+      );
+    }
+    const [gx, gy] = center(goal);
+    c.save();
+    c.translate(gx, gy);
+    c.rotate(Math.PI / 4);
+    c.lineWidth = 0.067 * u;
+    round(c, -0.32 * v, -0.32 * v, 0.64 * v, 0.64 * v, 0.08 * v, "#ff783553", "#ffaf7a");
+    c.fillStyle = "#ff9d6b";
+    c.fillRect(-0.105 * v, -0.105 * v, 0.21 * v, 0.21 * v);
+    c.restore();
+    const end = to(watch);
+    marker(
+      ...point(watch),
+      u,
+      v,
+      Math.atan2(Math.floor(end / C) - Math.floor(selected / C), (end % C) - (selected % C)),
+      true,
+      selected !== end,
+      0
+    );
+  }
+
+  function renderChart(t) {
+    size(chart);
+    const h = chart.height,
+      w = chart.width;
+    const c = plot,
+      scale = w / 300;
+    const a = active.current.jobs,
+      b = active.other.jobs;
+    const max = Math.max(1, a[t], b[t]);
+    const px = (k) => 4 * scale + (k / Math.max(t, 1)) * (w - 9 * scale);
+    const py = (count) => h - 6 * scale - (count / max) * (h - 14 * scale);
+    c.clearRect(0, 0, w, h);
+    c.lineWidth = scale;
+    c.setLineDash([4 * scale, 4 * scale]);
+    c.strokeStyle = "#dde4e9";
+    for (let j = 0; j < 3; j++) {
+      c.beginPath();
+      c.moveTo(0, py((j * max) / 2));
+      c.lineTo(w, py((j * max) / 2));
+      c.stroke();
+    }
+    c.setLineDash([]);
+    function line(data, color, filled) {
+      c.beginPath();
+      c.moveTo(px(0), py(0));
+      for (let k = 1; k <= t; k++) c.lineTo(px(k), py(data[k]));
+      c.lineWidth = 2.3 * scale;
+      c.lineJoin = "round";
+      c.strokeStyle = color;
+      c.stroke();
+      if (filled) {
+        c.lineTo(px(t), py(0));
+        c.closePath();
+        const fade = c.createLinearGradient(0, 0, 0, h);
+        fade.addColorStop(0, "#009b8626");
+        fade.addColorStop(1, "#009b8603");
+        c.fillStyle = fade;
+        c.fill();
+      }
+      c.beginPath();
+      c.arc(px(t), py(data[t]), 3.5 * scale, 0, Math.PI * 2);
+      c.fillStyle = color;
+      c.fill();
+    }
+    line(b, "#8fa0b5", false);
+    line(a, "#008274", true);
+    const diff = b[t] ? 100 * (a[t] / b[t] - 1) : null;
+    text("score", number(a[t]));
+    text("other", number(b[t]));
+    text("lift", diff === null ? "—" : signed(diff));
+    $("lift").className =
+      "pill" + (diff === null || diff === 0 ? " neutral" : diff < 0 ? " loss" : "");
+    text("scoreName", name(active.spec.policy));
+    text("refName", name(active.spec.reference));
+    text("rate", t ? (a[t] / t).toFixed(2) : "—");
+    text(
+      "idle",
+      t ? ((100 * active.current.waits[t]) / (active.spec.robots * t)).toFixed(1) + "%" : "—"
+    );
+  }
+
+  function renderRanks(t) {
+    const { spec, current } = active;
+    const i = spec.watch,
+      n = spec.robots;
+    const q = 2 * (t * n + i);
+    const pos = current.frames[q],
+      goal = current.frames[q + 1];
+    const coords = (k) => "(" + (k % C) + ", " + Math.floor(k / C) + ")";
+    text("watchName", tr("Robot ", "机器人 ") + "#" + String(i + 1).padStart(3, "0"));
+    text("route", coords(pos) + "  →  " + coords(goal));
+    const actions = zh
+      ? ["向北", "向东", "向南", "向西", "等待"]
+      : ["North", "East", "South", "West", "Wait"];
+    const icons = ["↑", "→", "↓", "←", "•"];
+    const moves = [];
+    const k = Math.min(t, T - 1);
+    for (let d = 0; d < 5; d++) {
+      const off = (5 * k + d) * 36;
+      const [cell, open, raw, selected] = current.decisions.subarray(off, off + 4);
+      const priority = Math.round(raw / 16777216);
+      const score = (raw - priority * 16777216) / 8192;
+      moves.push({ cell, open, score, selected, priority });
+    }
+    const low = Math.min(...moves.filter((m) => m.open).map((m) => m.score), 0);
+    const high = Math.max(...moves.filter((m) => m.open).map((m) => m.score), 0);
+    const box = $("ranks");
+    box.replaceChildren();
+    for (const [d, move] of moves.entries()) {
+      const row = document.createElement("div");
+      row.className = "rank" + (move.selected ? " active" : move.open ? "" : " blocked");
+      const value = move.open
+        ? move.score.toFixed(2)
+        : move.cell < 0
+          ? tr("Wall", "墙体")
+          : tr("Blocked", "占用");
+      const width = move.open ? 8 + (92 * (move.score - low)) / Math.max(TINY, high - low) : 0;
+      row.innerHTML = `<span class="arrow">${icons[d]}</span><span>${actions[d]}</span><span class="track"><i style="width:${width}%"></i></span><strong>${value}</strong>`;
+      if (move.selected) row.setAttribute("aria-current", "true");
+      box.append(row);
+    }
+    const d = moves.findIndex((m) => m.selected);
+    const m = moves[d];
+    const message = !m.open
+      ? tr("The push failed. This robot stays in place.", "推移失败，机器人退回原格等待。")
+      : m.priority
+        ? tr("A priority rule guides this move.", "优先级规则引导了此次移动。")
+        : m.score < Math.max(...moves.filter((v) => v.open).map((v) => v.score))
+          ? tr("The first choice was blocked downstream.", "首选方向在后续预约中受阻。")
+          : tr("Best available score after reservations.", "在可预约方向中得分最高。");
+    text(
+      "decision",
+      t === T
+        ? tr("Final frame. Scores show the last decision.", "回放结束，显示最后一次决策。")
+        : (zh ? "执行" + actions[d] + "。" : actions[d] + " selected. ") + message
+    );
+    text("dimensions", C + " × " + R + "  /  " + n + tr(" robots", " 台"));
+    text(
+      "verification",
+      tr("All ", "已验算 ") + number(n * T) + tr(" moves verified locally", " 次移动")
+    );
+  }
+
+  function paint() {
+    if (!active || isStudy()) return;
+    const t = Math.floor(position);
+    renderFloor();
+    if (drawTick !== t) {
+      $("time").value = t;
+      text("timeLabel", t + " / " + T);
+      renderChart(t);
+      renderRanks(t);
+      drawTick = t;
+    }
+  }
+  function refresh() {
+    backgroundDirty = true;
+    drawTick = -1;
+    paint();
+  }
+  function animate() {
+    cancelAnimationFrame(frameId);
+    lastFrame = 0;
+    if (!running || !active || isStudy() || document.hidden || draft || req) return;
+    function frame(ts) {
+      if (lastFrame && ts - lastFrame < 1000 / 48) {
+        frameId = requestAnimationFrame(frame);
+        return;
+      }
+      const dt = lastFrame ? Math.min(120, ts - lastFrame) : 0;
+      lastFrame = ts;
+      position = Math.min(T, position + (dt * Number($("speed").value)) / 1000);
+      paint();
+      if (position < T) frameId = requestAnimationFrame(frame);
+      else {
+        running = false;
+        synchronize();
+      }
+    }
+    frameId = requestAnimationFrame(frame);
+  }
+  function seek(t, play = false) {
+    if (!active || req || draft) return;
+    position = Math.max(0, Math.min(t, T));
+    running = play && position < T;
+    synchronize();
+    paint();
+    animate();
+  }
+  function toggle() {
+    seek(position >= T ? 0 : running ? Math.floor(position) : position, !running);
+  }
+  function follow(idx) {
+    if (!active || draft || req) return;
+    const n = active.spec.robots;
+    const robot = (idx + n) % n;
+    if (robot !== active.spec.watch) launch(robot);
+  }
+
+  function save() {
+    if (!active || draft || req) return;
+    const { spec, rows, current } = active;
+    const header =
+      JSON.stringify({
+        format: "aisleflux/1",
+        rows,
+        seed: spec.seed,
+        policy: spec.policy,
+        drain: spec.drain,
+        ticks: T,
+        robots: spec.robots,
+      }) + "\n";
+    const content = new Blob([buffer.encode(header), current.frames], {
+      type: "application/octet-stream",
+    });
+    const url = URL.createObjectURL(content);
+    const link = document.createElement("a");
+    link.download = "run.aflux";
+    link.href = url;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  function pixel(e) {
+    const bounds = shell.getBoundingClientRect();
+    return [
+      ((e.clientX - bounds.left) * shell.width) / bounds.width,
+      ((e.clientY - bounds.top) * shell.height) / bounds.height,
+    ];
+  }
+  function pickRobot(e) {
+    if (!active || draft || req || !drawBox) return;
+    const [x, y] = pixel(e),
+      { spec, current } = active;
+    const t = Math.min(T, Math.round(position));
+    let min = 1.38 * drawBox.sx,
+      target = -1;
+    for (let i = 0; i < spec.robots; i++) {
+      const [a, b] = center(at(current.frames, t, i, spec.robots));
+      const dist = Math.hypot(x - a, y - b);
+      if (dist < min) {
+        min = dist;
+        target = i;
+      }
+    }
+    if (target >= 0) follow(target);
+  }
+  function drawAt(e) {
+    const [x, y] = pixel(e);
+    const i = Math.floor((x - drawBox.x) / drawBox.sx);
+    const j = Math.floor((y - drawBox.y) / drawBox.sy);
+    if (i < 0 || j < 0 || i >= C || j >= R || draft[j][i] === brush) return;
+    const row = draft[j];
+    draft[j] = row.slice(0, i) + brush + row.slice(i + 1);
+    if (stroke) {
+      strokes.push(stroke);
+      stroke = null;
+    }
+    backgroundDirty = true;
+    fail("");
+    synchronize();
+    paint();
+  }
+  function endStroke() {
+    painting = false;
+    stroke = null;
+  }
+  function edit() {
+    if (!active || req || draft) return;
+    resumeEditor = running;
+    draft = active.rows.slice();
+    running = false;
+    strokes = [];
+    fail("");
+    synchronize();
+    refresh();
+    animate();
+  }
+  function cancel() {
+    if (req || !draft) return;
+    endStroke();
+    running = resumeEditor && position < T;
+    draft = null;
+    strokes = [];
+    fail("");
+    applySettings();
+    synchronize();
+    refresh();
+    animate();
+  }
+  shell.addEventListener("pointerdown", (e) => {
+    if (req || !active || e.button !== 0) return;
+    if (!draft) {
+      pickRobot(e);
+      return;
+    }
+    painting = true;
+    shell.setPointerCapture(e.pointerId);
+    stroke = draft.slice();
+    drawAt(e);
+  });
+  shell.addEventListener("pointermove", (e) => {
+    if (draft && painting && !req) drawAt(e);
+  });
+  for (const en of ["pointerup", "pointercancel", "lostpointercapture"])
+    shell.addEventListener(en, endStroke);
+  for (const btn of document.querySelectorAll("[data-brush]"))
+    btn.onclick = () => {
+      brush = btn.dataset.brush;
+      for (const x of document.querySelectorAll("[data-brush]")) {
+        x.classList.toggle("selected", x === btn);
+        x.setAttribute("aria-pressed", String(x === btn));
+      }
+    };
+  $("undo").onclick = () => {
+    if (strokes.length) {
+      draft = strokes.pop();
+      fail("");
+      synchronize();
+      refresh();
+    }
+  };
+  $("edit").onclick = edit;
+  $("cancel").onclick = cancel;
+  $("apply").onclick = () => launch();
+  $("toggle").onclick = toggle;
+  $("once").onclick = () => seek(Math.floor(position) + 1);
+  $("rewind").onclick = () => seek(0);
+  $("nextBot").onclick = () => follow(active.spec.watch + 1);
+  $("prevBot").onclick = () => follow(active.spec.watch - 1);
+  $("save").onclick = save;
+  $("time").oninput = () => seek($("time").valueAsNumber);
+  $("shuffleBtn").onclick = () => {
+    $("seed").value = String(Math.floor(Math.random() * 1000000));
+    launch();
+  };
+  $("settings").onsubmit = (e) => {
+    e.preventDefault();
+    launch();
+  };
+  $("settings").onchange = (e) => {
+    if (e.target.id !== "speed") launch();
+  };
+  document.addEventListener("keydown", (e) => {
+    if (isStudy()) return;
+    if (e.key === "Escape") cancel();
+    if (e.target !== document.body && e.target !== shell) return;
+    if (e.key === " ") {
+      e.preventDefault();
+      toggle();
+    }
+    if (e.key === "ArrowRight") seek(Math.floor(position) + 1);
+    if (e.key === "ArrowLeft") seek(Math.ceil(position) - 1);
+    if (e.target === shell && active && ["ArrowUp", "ArrowDown"].includes(e.key)) {
+      e.preventDefault();
+      follow(active.spec.watch + (e.key === "ArrowDown" ? 1 : -1));
+    }
+  });
+  document.addEventListener("visibilitychange", animate);
+
+  function explainMove(dir) {
+    const { spec, current } = active;
+    const tick = Math.min(T - 1, Math.floor(position));
+    const q = tick * 180;
+    const label = zh
+      ? ["向北", "向东", "向南", "向西", "等待"]
+      : ["North", "East", "South", "West", "Wait"];
+    const picker = $("inspectDir");
+    if (dir === undefined) {
+      picker.replaceChildren();
+      for (let d = 0; d < 5; d++) {
+        if (current.decisions[q + 36 * d] === -1) continue;
+        const chosen = current.decisions[q + 36 * d + 3];
+        picker.add(new Option(label[d] + (chosen ? " ✓" : ""), d));
+        if (chosen) dir = d;
+      }
+      picker.value = String(dir);
+    }
+    const start = q + 36 * dir;
+    const [, open, total, used, ...f] = current.decisions.subarray(start, start + 36);
+    const weight = BUNDLE.models[spec.policy];
+    const bonus = Math.round(total / 16777216);
+    const score = total - bonus * 16777216;
+    const base = f[1] * 256;
+    const skip = weight ? f.reduce((s, x, i) => s + x * weight[i], 0) : score - base;
+    const units = Array.from({ length: 8 }, (_, j) => {
+      if (spec.policy !== "neural") return 0;
+      const z = f.reduce((s, x, i) => s + x * weight[32 + 8 * i + j], 0);
+      return Math.max(0, Math.min(64, Math.floor(z / 256))) * weight[288 + j];
+    });
+    const hidden = units.reduce((s, x) => s + x, 0);
+    if (base + skip + hidden !== score) throw new Error("Integer score mismatch");
+    const scoreText = (x) => (x / 8192).toFixed(3);
+    text(
+      "tickInfo",
+      name(spec.policy) +
+        "  ·  #" +
+        (spec.watch + 1) +
+        tr("  ·  Tick ", "  ·  第 ") +
+        tick +
+        tr("", " 步")
+    );
+    const names = [
+      tr("Progress", "路径进度"),
+      weight ? tr("Linear", "线性项") : tr("Rule", "规则项"),
+      tr("Hidden", "隐藏层"),
+      tr("Score", "得分"),
+    ];
+    $("terms").innerHTML = [base, skip, hidden, score]
+      .map((v, i) => `<div><span class="caption">${names[i]}</span><b>${scoreText(v)}</b></div>`)
+      .join("");
+    const status = !open
+      ? used
+        ? tr("The inherited push failed. This robot had to stay.", "推移未能通过，机器人被迫等待。")
+        : tr("Unavailable when this robot proposed a move.", "轮到该机器人时，这个方向已不可用。")
+      : used
+        ? tr("Executed.", "已执行。")
+        : tr("Available when ranked, not chosen.", "排序时可用，最终没有执行。");
+    const reason =
+      bonus > 0
+        ? tr("Priority increases this move’s rank.", "优先级规则会提升该动作的排序。")
+        : bonus < 0
+          ? tr("The drain rule reduces this move’s rank.", "疏通规则会降低该动作的排序。")
+          : tr("No priority adjustment.", "该动作没有额外优先级调整。");
+    text(
+      "ruleInfo",
+      status +
+        " " +
+        reason +
+        " " +
+        tr("The displayed score excludes priority.", "显示的分数不含优先级调整。")
+    );
+    $("hiddenPanel").hidden = spec.policy !== "neural";
+    $("inputPanel").hidden = !weight;
+    const top = Math.max(1, ...units.map(Math.abs));
+    $("units").innerHTML = units
+      .map(
+        (v, i) =>
+          `<div>h${i + 1}<i><b style="${v >= 0 ? "bottom" : "top"}:50%;height:${(Math.abs(v) / top) * 46}%;background:${v >= 0 ? "#079a85" : "#e65c31"}"></b></i>${scoreText(v)}</div>`
+      )
+      .join("");
+    const fields = zh
+      ? [
+          "偏置",
+          "路径进度",
+          "等待",
+          "保持方向",
+          "掉头",
+          "到达目标",
+          "距目标不超过 3 步",
+          "继承优先级",
+          "其他机器人占用",
+          "对向需求",
+          "跟车",
+          "前车静止",
+          "邻接数",
+          "周围机器人",
+          "缩短路径的出口",
+          "未占用的捷径",
+          "邻近需求",
+          "前方无占用",
+          "前方可缩短路径",
+          "交替车道",
+          "左侧墙",
+          "右侧墙",
+          "左侧有车",
+          "右侧有车",
+          "同向流量",
+          "横向流量",
+          "占用历史",
+          "等待历史",
+          "前方同向流量",
+          "前方占用历史",
+          "连续未前进",
+          "当前距离",
+        ]
+      : [
+          "Bias",
+          "Progress",
+          "Wait",
+          "Keep heading",
+          "U-turn",
+          "Delivery",
+          "Within three steps",
+          "Inherited priority",
+          "Occupied by peer",
+          "Opposing demand",
+          "Following",
+          "Stationary peer",
+          "Degree",
+          "Occupied neighbors",
+          "Shorter exits",
+          "Free shorter exits",
+          "Local demand",
+          "Ahead clear",
+          "Ahead shorter",
+          "Alternating lane",
+          "Wall on left",
+          "Wall on right",
+          "Robot on left",
+          "Robot on right",
+          "Along flow",
+          "Cross flow",
+          "Recent occupancy",
+          "Recent waits",
+          "Flow ahead",
+          "Occupancy ahead",
+          "No progress",
+          "Distance",
+        ];
+    $("inputs").innerHTML = f
+      .map((v, i) => `<div>${fields[i]}<strong>${v / 32}</strong></div>`)
+      .join("");
+  }
+
+  $("inspectDir").onchange = () => explainMove(Number($("inspectDir").value));
+  $("explain").onclick = () => {
+    seek(Math.floor(position));
+    explainMove();
+    $("inspector").showModal();
+    $("inspector").scrollTop = 0;
+  };
+  $("heat").onclick = () => {
+    showHeat = !showHeat;
+    setHeat();
+    refresh();
+  };
+
+  function renderStudy() {
+    const { neural_vs: vs, cells, policies } = BUNDLE.study;
+    const base = $("baseline").value || "pibt";
+    $("baseline").replaceChildren();
+    for (const k of ["pibt", "plain", "keep", "lane", "linear", "memoryless", "undrained"]) {
+      const label = k === "pibt" ? tr("PIBT + drain", "PIBT + 疏通") : name(k);
+      $("baseline").add(new Option(label, k));
+    }
+    $("baseline").value = base;
+    const a = vs[base],
+      b = a.ci95_pct;
+    const stats = [
+      [tr("Median job change", "交单量变化中位数"), signed(a.median_pct, 2)],
+      [tr("Paired 95% interval", "配对 95% 区间"), signed(b[0], 2) + " ~ " + signed(b[1], 2)],
+      [tr("Map–fill wins", "胜出组合数"), a.wins + " / " + cells.length],
+    ];
+    $("overview").innerHTML = stats
+      .map(
+        ([label, value]) =>
+          `<div class="card"><span class="caption">${label}</span><strong>${value}</strong></div>`
+      )
+      .join("");
+    const grid = $("matrix");
+    grid.replaceChildren();
+    const item = (kind, text) => {
+      const el = document.createElement("div");
+      el.className = "cell " + kind;
+      el.textContent = text;
+      grid.append(el);
+      return el;
+    };
+    item("mname", tr("Map / fill", "地图 / 密度"));
+    for (const f of [10, 25, 40]) item("mhead", f + "%");
+    cells.forEach(([map, fill], i) => {
+      if (i % 3 === 0) item("mname", map);
+      const v = a.per_cell_pct[i];
+      const cell = item(v >= 0 ? "gain" : "loss", signed(v, 2));
+      cell.style.setProperty("--a", String(0.07 + Math.min(0.34, (0.34 * Math.abs(v)) / 50)));
+      const fmt = (k) => policies[k].jobs_per_tick_by_cell[i].toFixed(3);
+      cell.title =
+        map + " " + fill + "% · " + fmt(base) + " → " + fmt("neural") + tr(" jobs/tick", " 单/步");
+    });
+    const columns = zh
+      ? ["策略", "交单/步", "路程/台步", "等待占比", "零交单", "P95 任务时长"]
+      : ["Policy", "Jobs/tick", "Work/robot-tick", "Waiting", "Inactive", "P95 open age"];
+    let html = `<table><thead><tr>${columns.map((x) => "<th>" + x + "</th>").join("")}</tr></thead><tbody>`;
+    for (const k of ["neural", base, ...Object.keys(vs).filter((k) => k !== base)]) {
+      const v = policies[k];
+      const label = k === "pibt" ? tr("PIBT + drain", "PIBT + 疏通") : name(k);
+      const pct = (x) => (100 * x).toFixed(2) + "%";
+      const row = [
+        label,
+        v.mean_jobs_per_tick.toFixed(3),
+        v.work_per_robot_tick.toFixed(3),
+        pct(v.wait_rate),
+        pct(v.inactive_rate),
+        v.end_age_p95.toFixed(1),
+      ];
+      html +=
+        "<tr" +
+        (k === "neural" ? ' class="highlight"' : "") +
+        ">" +
+        row.map((x) => "<td>" + x + "</td>").join("") +
+        "</tr>";
+    }
+    $("aggregate").innerHTML = html + "</tbody></table>";
+    if (isStudy())
+      text(
+        "verification",
+        tr("Verified transitions · ", "已验证动作 · ") + number(BUNDLE.study.verified_moves)
+      );
+  }
+
+  function localize() {
+    document.documentElement.lang = zh ? "zh-CN" : "en";
+    document.title = tr("AisleFlux · Neural traffic lab", "AisleFlux · 仓库调度实验室");
+    for (const [node, en] of nodes) node.textContent = tr(en, node.dataset.zh);
+    text("language", tr("中文", "EN"));
+    const labels = {
+      toggle: ["Play or pause", "播放或暂停"],
+      once: ["Step forward", "前进一步"],
+      rewind: ["Back to start", "回到开始"],
+      prevBot: ["Previous robot", "上一台机器人"],
+      nextBot: ["Next robot", "下一台机器人"],
+      shuffleBtn: ["Shuffle jobs", "更换订单"],
+      map: ["Warehouse. Press up or down to switch robots.", "仓库俯视图。按上下键切换机器人。"],
+      time: ["Tick", "当前步数"],
+      speed: ["Playback speed", "播放倍速"],
+      baseline: ["Benchmark baseline", "对比策略"],
+      chart: ["Delivered jobs over time", "累计交单趋势"],
+      brushes: ["Paint tools", "编辑工具"],
+    };
+    for (const [id, pair] of Object.entries(labels)) {
+      const label = tr(...pair);
+      if ($(id).tagName === "BUTTON") $(id).title = label;
+      $(id).setAttribute("aria-label", label);
+    }
+    if (errorKey) fail(errorKey);
+    renderStudy();
+    setHeat();
+    synchronize();
+    refresh();
+  }
+  function navigate() {
+    $("study").hidden = !isStudy();
+    $("lab").hidden = isStudy();
+    $("studyLink").classList.toggle("active", isStudy());
+    $("labLink").classList.toggle("active", !isStudy());
+    if (isStudy()) renderStudy();
+    else refresh();
+    animate();
+    window.scrollTo(0, 0);
+  }
+
+  $("language").onclick = () => {
+    zh = !zh;
+    localize();
+  };
+  $("baseline").onchange = renderStudy;
+  window.addEventListener("hashchange", navigate);
+  new ResizeObserver(refresh).observe(shell);
+  new ResizeObserver(refresh).observe(chart);
+  navigate();
+  localize();
+  try {
+    startWorker();
+    launch();
+  } catch {
+    fail("worker");
+    $("busy").hidden = true;
+  }
+})();
+    </script>
+  </body>
+</html>
