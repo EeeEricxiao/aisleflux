@@ -7,6 +7,7 @@ import pytest
 
 from aisleflux import PARAMETERS, weights
 from experiments.benchmark import POLICIES, options, read_map, suite
+from experiments.replicas import PRIMARY, REPLICAS, analyze
 from experiments.report import CELLS, compare, read, summary
 from experiments.select import SEEDS
 from experiments.train import initialize, quantize, ranks
@@ -49,6 +50,23 @@ def test_ranks_equal_rewards_and_quantizer():
         a = initialize(name, 217)
         assert a.shape == (n,)
         np.testing.assert_array_equal(a, initialize(name, 217))
+
+
+def test_additional_checkpoint_manifest_and_primary_contrast():
+    models = json.loads((RESULTS / "replicas.json").read_text(encoding="utf8"))
+    history = json.loads((RESULTS / "training.json").read_text(encoding="utf8"))["runs"]
+    assert set(models) == {f"{p}-{seed}" for p in PARAMETERS for seed in REPLICAS}
+    for label, record in models.items():
+        assert len(record["weights"]) == PARAMETERS[record["policy"]]
+        best = max(history[label]["history"], key=lambda item: item["relative_jobs"])
+        assert best["generation"] == record["generation"]
+    results = analyze(RESULTS / "trials.csv", RESULTS / "replicas.csv")
+    main = json.loads((RESULTS / "summary.json").read_text(encoding="utf8"))["neural_vs"]
+    assert sorted(int(k) for k in results) == list(SEEDS)
+    for p in ("pibt", "linear"):
+        np.testing.assert_allclose(
+            results[str(PRIMARY)][p]["per_cell_pct"], main[p]["per_cell_pct"]
+        )
 
 
 def test_ablation_is_local_and_does_not_change_weights():

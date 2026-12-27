@@ -18,6 +18,8 @@ from dataclasses import asdict, dataclass
 from itertools import product
 from pathlib import Path
 
+import numpy as np
+
 from aisleflux import Layout, weights
 from aisleflux.audit import audit
 from aisleflux.maps import generate
@@ -84,16 +86,19 @@ def options(label):
     return dict(policy=label)
 
 
-def run_case(layout: Layout, t: Trial):
+def run_case(layout: Layout, t: Trial, *, params=None):
     k = round(layout.free * t.fill / 100)
-    sim = layout.start(k, seed=t.seed, **options(t.policy))
+    recipe = options(t.policy)
+    if params is not None:
+        if t.policy not in ("linear", "neural"):
+            raise ValueError("Custom parameters require a learned policy")
+        recipe["params"] = params
+    sim = layout.start(k, seed=t.seed, **recipe)
     prefix = sim.run(t.warmup, record=True)
     before = sim.stats
     suffix = sim.run(t.steps, record=True)
     after = sim.stats
     # Audit the complete trajectory, seeded workload, and scoring window.
-    import numpy as np
-
     trace = np.concatenate((prefix[:-1], suffix), axis=0)
     report = audit(layout.rows, trace, seed=t.seed, warmup=t.warmup)
     if (report.jobs, report.waits, report.max_age) != (

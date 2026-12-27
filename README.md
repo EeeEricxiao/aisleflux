@@ -28,6 +28,18 @@ The linear scorer captures much of the benefit. The nonlinear branch mattered mo
 
 Each cell averages 16 paired job streams at one map and one fill. We add one job to each mean to handle gridlock, compute percentage differences and report their median across 24 cells. Intervals resample workload seeds on these fixed layouts. See the [pre-evaluation protocol](docs/protocol.md), [trial CSV with trajectory digests](results/trials.csv) and [complete estimates](results/summary.json).
 
+### How sensitive is the result to training?
+
+After the main evaluation, we ran the four remaining validation winners on the same workloads, adding [1,536 independently audited replays](results/replicas.csv). Each row compares networks fitted with the same training seed. The selected row is the original experiment. We kept the deployed weights fixed.
+
+| Training seed | Neural vs. PIBT + drain | Neural vs. linear | Paired 95% interval vs. linear |
+| --- | ---: | ---: | ---: |
+| 41 | +18.83% | +0.03% | −0.10 to +0.08% |
+| 97 | +23.41% | +0.49% | +0.32 to +0.80% |
+| 173 (selected) | +23.23% | +0.82% | +0.26 to +1.08% |
+
+The advantage over the hand-coded distance policy persists in all three fits. The advantage over linear is smaller and the interval for seed 41 includes zero. These intervals measure job-stream variation within each fit. Three training runs are too few to estimate a population-level training effect. [Check the extra checkpoints](docs/reproduce.md#training-seed-sensitivity).
+
 ### The compute trade-off
 
 Median native microseconds per synchronized tick, including one Python call, without trajectory recording. Each row uses 3,072 measured ticks per policy on a Core Ultra 9 275HX, single caller, Windows x64, Zig CC 0.14.1 `-O3`.
